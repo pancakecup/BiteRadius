@@ -65,6 +65,13 @@ function matchesFilters(spot) {
          (!favOnly.checked || favourites.has(favKey(spot)));
 }
 
+// The filters sit in a collapsed section, so its heading says when any are on
+function paintFilterSummary() {
+  const n = [cuisineFilter.value !== "", priceFilters.some(b => b.checked), favOnly.checked].filter(Boolean).length;
+  document.getElementById("more-summary").textContent =
+    "Filters and map layers" + (n ? ` (${n} filter${n > 1 ? "s" : ""} on)` : "");
+}
+
 function applyFilters() {
   clearFiltersBtn.disabled = !filtersActive();
   refreshRadius();
@@ -96,7 +103,7 @@ const RADIUS_OPTIONS = {
 const RADIUS_DEFAULT = { time: 10, distance: 1000 };
 
 const radiusSelect = document.getElementById("radius-value");
-const radiusStatusEl = document.getElementById("radius-status");
+const countBtn = document.getElementById("count-btn");
 const radiusModeInputs = document.querySelectorAll('input[name="radius-mode"]');
 let radiusMode = "time";
 let radiusCircle = null;
@@ -173,7 +180,22 @@ function resultEntries(from) {
   return entries;
 }
 
-// Recompute distances, redraw the circle, update the panel line and the results list. Called when
+// The count button under the pin status; summary comes from countSummary, or is null with no pin
+function paintCountButton(summary, sub = "") {
+  countBtn.hidden = !summary;
+  if (!summary) return;
+  countBtn.className = `count-btn is-${summary.tone}`;
+  document.getElementById("count-title").textContent = summary.title;
+  document.getElementById("count-sub").textContent = sub;
+}
+
+countBtn.addEventListener("click", () => {
+  const title = document.getElementById("results-title");
+  title.focus({ preventScroll: true }); // keyboard and screen reader users move to the list too
+  title.scrollIntoView({ block: "start" });
+});
+
+// Recompute distances, redraw the circle, update the count button and the results list. Called when
 // the pin, the radius, the filters, the spots, the marks or the config change.
 function refreshRadius() {
   const from = pin ? pin.getLatLng() : null;
@@ -185,6 +207,7 @@ function refreshRadius() {
   shareBtn.disabled = !from;
   document.getElementById("clear-pin-btn").disabled = !from;
   clearViewStatus(); // an old surprise pick or link no longer matches what is shown
+  paintFilterSummary();
 
   if (!from) {
     // No pin yet: list everything alphabetically, without distances, and show every map pin
@@ -193,14 +216,13 @@ function refreshRadius() {
     updateMapPins(entries, [], null);
     if (radiusCircle) radiusCircle.remove(); // the pin was cleared
     radiusCircle = null;
-    radiusStatusEl.textContent = "Drop a pin to see which spots are in range.";
+    paintCountButton(null);
     return;
   }
 
   const limit = radiusWalkM();
   const inside = entries.filter(e => e.dist.walkM <= limit).sort((a, b) => a.dist.walkM - b.dist.walkM);
   const label = radiusLabel(radiusMode, Number(radiusSelect.value));
-  const noun = filtered ? "matching spots" : "spots";
 
   let plan = null;
   if (inside.length) {
@@ -210,7 +232,7 @@ function refreshRadius() {
     plan = emptyRadiusPlan(loaded, GROUPS, matchesFilters, limit);
     const nearest = plan.suggestions[0];
     const widen = nearest && RADIUS_OPTIONS[radiusMode].find(v => optionWalkM(v) >= nearest.dist.walkM);
-    renderEmptyRadius(plan, `No ${noun} within a ${label}.`, filtered, widen);
+    renderEmptyRadius(plan, `No ${filtered ? "matching spots" : "spots"} within a ${label}.`, filtered, widen);
   }
   updateMapPins(entries, inside, nextRadiusWalkM(), plan ? plan.suggestions : []);
 
@@ -225,15 +247,10 @@ function refreshRadius() {
     }).addTo(map);
   }
 
-  if (plan) {
-    radiusStatusEl.textContent = plan.state === "loading" ? "Loading spots…"
-      : plan.state === "failed" ? "Couldn't load spots."
-      : `No ${noun} within a ${label}.`;
-  } else {
-    const first = inside[0];
-    radiusStatusEl.textContent = `${inside.length} of ${entries.length} ${noun} within a ${label}. ` +
-      `Closest: ${first.item.name}, about ${formatMinutes(first.dist.walkMin)} (${formatDistance(first.dist.walkM)}).`;
-  }
+  const first = inside[0];
+  paintCountButton(countSummary(plan ? plan.state : "", inside.length, filtered, label),
+    first ? `Closest: ${first.item.name}, ${formatMinutes(first.dist.walkMin)} walk ` +
+            `(${formatDistance(first.dist.walkM)})` : "");
 }
 
 // F9: take the pins of spots that fail the filters off the map
@@ -371,6 +388,8 @@ function resultCard(entry, withDistance, rank, outside = false) {
 function renderResults(entries, withDistance, emptyText) {
   listed = entries;
   surpriseBtn.disabled = !entries.length;
+  document.getElementById("results-title").textContent = !entries.length ? "Food spots"
+    : `${entries.length} food spot${entries.length > 1 ? "s" : ""}`;
   resultsEl.textContent = "";
   if (!entries.length) {
     if (emptyText) resultsEl.appendChild(el("li", "result-empty", emptyText));

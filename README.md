@@ -94,8 +94,8 @@ browser.
 ## Favourites, Surprise me and links
 
 Star a spot from its card or popup, and tick **Favourites only** to list just those. Favourites are
-kept in this browser. **Surprise me** opens a random spot from the current list. **Copy link to this
-view** shares the pin, radius, cuisine and price filters; the link contains the pin's position.
+kept in this browser. **Surprise me** opens a random spot from the current list. **Copy link**
+shares the pin, radius, cuisine and price filters; the link contains the pin's position.
 
 ## Deploy to AWS
 

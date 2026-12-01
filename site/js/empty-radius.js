@@ -45,6 +45,15 @@ function emptyRadiusPlan(entries, layers, matches, limit) {
   return plan("none", fixesFor(() => true));
 }
 
+// Text and style of the count button. state is the plan's state, or "" when spots are in range.
+function countSummary(state, count, filtered, label) {
+  const noun = `${filtered ? "matching " : ""}spot${count === 1 ? "" : "s"}`;
+  if (!state) return { tone: "found", title: `${count} ${noun} within a ${label}` };
+  if (state === "loading") return { tone: "loading", title: "Loading spots…" };
+  if (state === "failed") return { tone: "failed", title: "Couldn't load spots. See details" };
+  return { tone: "none", title: `No ${noun} within a ${label}. See options` };
+}
+
 // ---------- The results area for that plan ----------
 const LAYER_TEXT = {
   creator: { name: "the team picks",      show: "Show team picks",          load: () => loadLocations() },
@@ -113,4 +122,4 @@ function renderEmptyRadius(plan, radiusText, filtered, widen) {
   }
 }
 
-if (typeof module !== "undefined") module.exports = { emptyRadiusPlan };
+if (typeof module !== "undefined") module.exports = { emptyRadiusPlan, countSummary };

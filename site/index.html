@@ -24,67 +24,75 @@
     </section>
 
     <aside class="panel">
-      <h2>Your pin</h2>
+      <h2 class="sr-only">Your pin</h2>
       <p id="status" class="status" role="status" aria-live="polite">Click the map to drop a pin.</p>
+      <div role="status" aria-live="polite">
+        <button type="button" id="count-btn" class="count-btn" hidden>
+          <span><strong id="count-title"></strong><span id="count-sub"></span></span>
+          <span aria-hidden="true">&darr;</span>
+        </button>
+      </div>
       <p id="nearby" class="area-note" role="status" aria-live="polite"></p>
-      <button type="button" id="locate-btn" class="mark-btn locate-btn" aria-describedby="locate-note">Use my location</button>
-      <button type="button" id="clear-pin-btn" class="mark-btn locate-btn" disabled>Clear pin</button>
-      <p id="locate-note" class="locate-note">Like a map click, this sends the pin&rsquo;s position to OpenStreetMap
-        services to look up the address and nearby businesses.</p>
-      <h2 class="area-title">Search radius</h2>
+      <div class="mark-actions">
+        <button type="button" id="locate-btn" class="mark-btn" aria-describedby="locate-note">Use my location</button>
+        <button type="button" id="clear-pin-btn" class="mark-btn" disabled>Clear pin</button>
+      </div>
+      <p id="locate-note" class="locate-note">Your pin&rsquo;s position, from a click or your location, is sent to
+        OpenStreetMap services to look up addresses and businesses.</p>
       <fieldset class="radius">
-        <legend class="sr-only">Measure the radius by</legend>
-        <div class="radius-mode">
-          <label><input type="radio" name="radius-mode" value="time" checked> Walking time</label>
-          <label><input type="radio" name="radius-mode" value="distance"> Distance</label>
+        <legend class="sr-only">Search radius</legend>
+        <span class="radius-title" aria-hidden="true">Radius</span>
+        <label><input type="radio" name="radius-mode" value="time" checked> Walking time</label>
+        <label><input type="radio" name="radius-mode" value="distance"> Distance</label>
+        <select id="radius-value" aria-label="Within"></select>
+      </fieldset>
+      <details class="more">
+        <summary id="more-summary">Filters and map layers</summary>
+        <div class="filters">
+          <label for="filter-cuisine" class="radius-label">Cuisine</label>
+          <select id="filter-cuisine"><option value="">All cuisines</option></select>
+          <fieldset class="filter-price">
+            <legend>Price (none ticked shows all)</legend>
+            <label><input type="checkbox" name="filter-price" value="$"> $ Budget</label>
+            <label><input type="checkbox" name="filter-price" value="$$"> $$ Moderate</label>
+            <label><input type="checkbox" name="filter-price" value="$$$"> $$$ Upscale</label>
+          </fieldset>
+          <label class="filter-fav"><input type="checkbox" id="filter-fav"> &#9733; Favourites only</label>
+          <button type="button" id="filter-clear" class="mark-btn" disabled>Clear filters</button>
         </div>
-        <label for="radius-value" class="radius-label">Within</label>
-        <select id="radius-value"></select>
-      </fieldset>
-      <p id="radius-status" class="area-note" role="status" aria-live="polite">Drop a pin to see which spots are in range.</p>
-      <h2 class="area-title">Filters</h2>
-      <div class="filters">
-        <label for="filter-cuisine" class="radius-label">Cuisine</label>
-        <select id="filter-cuisine"><option value="">All cuisines</option></select>
-        <fieldset class="filter-price">
-          <legend>Price (none ticked shows all)</legend>
-          <label><input type="checkbox" name="filter-price" value="$"> $ Budget</label>
-          <label><input type="checkbox" name="filter-price" value="$$"> $$ Moderate</label>
-          <label><input type="checkbox" name="filter-price" value="$$$"> $$$ Upscale</label>
+        <fieldset class="layer-toggles">
+          <legend>Show on map</legend>
+          <label><input type="checkbox" id="chk-creator" checked> Team picks
+            <span class="tag tag-curated">Curated</span> <span class="tag tag-community">Community</span></label>
+          <label><input type="checkbox" id="chk-mine" checked> My spots
+            <span class="tag tag-mine">Your spot</span></label>
+          <label><input type="checkbox" id="chk-others"> Other users' spots
+            <span class="tag tag-others">Shared</span></label>
         </fieldset>
-        <label class="filter-fav"><input type="checkbox" id="filter-fav"> &#9733; Favourites only</label>
-        <button type="button" id="filter-clear" class="mark-btn" disabled>Clear filters</button>
+        <ul class="tag-legend" aria-label="What the tags mean">
+          <li><span class="tag tag-curated">Curated</span> picked by the BiteRadius team</li>
+          <li><span class="tag tag-community">Community</span> suggested by a user, added by the team</li>
+          <li><span class="tag tag-mine">Your spot</span> saved by you on this device</li>
+          <li><span class="tag tag-others">Shared</span> added by another user, details not verified</li>
+        </ul>
+        <p class="area-note">To add a spot, drop a pin on it and choose <strong>Add a spot here</strong>.
+          Once the team approves a shared spot, other users see its name and place, never who added it.</p>
+        <p id="share-note" class="locate-note">A copied link includes your pin&rsquo;s position, radius, cuisine and
+          price filters. Favourites stay in this browser.</p>
+      </details>
+      <div class="results-head">
+        <h2 id="results-title" tabindex="-1">Food spots</h2>
+        <div class="view-actions">
+          <button type="button" id="surprise-btn" class="mark-btn primary" disabled>Surprise me</button>
+          <button type="button" id="share-btn" class="mark-btn" disabled aria-describedby="share-note">Copy link</button>
+        </div>
       </div>
-      <h2 class="area-title">Food spots</h2>
       <p id="spots-status" class="area-note" role="status" aria-live="polite">Loading spots&hellip;</p>
-      <fieldset class="layer-toggles">
-        <legend>Show on map</legend>
-        <label><input type="checkbox" id="chk-creator" checked> Team picks
-          <span class="tag tag-curated">Curated</span> <span class="tag tag-community">Community</span></label>
-        <label><input type="checkbox" id="chk-mine" checked> My spots
-          <span class="tag tag-mine">Your spot</span></label>
-        <label><input type="checkbox" id="chk-others"> Other users' spots
-          <span class="tag tag-others">Shared</span></label>
-      </fieldset>
-      <ul class="tag-legend" aria-label="What the tags mean">
-        <li><span class="tag tag-curated">Curated</span> picked by the BiteRadius team</li>
-        <li><span class="tag tag-community">Community</span> suggested by a user, added by the team</li>
-        <li><span class="tag tag-mine">Your spot</span> saved by you on this device</li>
-        <li><span class="tag tag-others">Shared</span> added by another user, details not verified</li>
-      </ul>
-      <p class="area-note">To add a spot, drop a pin on it and choose <strong>Add a spot here</strong>.
-        Once the team approves a shared spot, other users see its name and place, never who added it.</p>
-      <div class="view-actions">
-        <button type="button" id="surprise-btn" class="mark-btn primary" disabled>Surprise me</button>
-        <button type="button" id="share-btn" class="mark-btn" disabled aria-describedby="share-note">Copy link to this view</button>
-      </div>
-      <p id="share-note" class="locate-note">The link includes your pin&rsquo;s position, radius, cuisine and price
-        filters. Favourites stay in this browser.</p>
       <p id="view-status" class="area-note" role="status" aria-live="polite"></p>
       <input type="text" id="share-url" class="share-url" aria-label="Link to this view" readonly hidden>
       <ol id="results" class="results" aria-label="Food spots, closest first"></ol>
-      <h2 class="area-title">Map area</h2>
-      <p class="area-note">Dufferin St (west), Bloor St (north), Bayview Ave (east) and the waterfront (south).</p>
+      <p class="area-note map-area">Map area: Dufferin St (west), Bloor St (north), Bayview Ave (east) and the
+        waterfront (south).</p>
     </aside>
   </main>
 

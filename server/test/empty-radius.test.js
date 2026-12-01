@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { emptyRadiusPlan } = require("../../site/js/empty-radius.js");
+const { emptyRadiusPlan, countSummary } = require("../../site/js/empty-radius.js");
 
 const layers = (over = {}) => ({
   creator: { on: true, status: "ok" },
@@ -49,4 +49,13 @@ test("nothing matching anywhere offers a fix at any distance", () => {
   assert.equal(p.state, "none");
   assert.deepEqual(p.fixes, [{ clear: true, layers: [], count: 1 }]);
   assert.deepEqual(plan([]).fixes, []);
+});
+
+test("count button text follows the plan state", () => {
+  assert.deepEqual(countSummary("", 1, false, "10 min walk"),
+    { tone: "found", title: "1 spot within a 10 min walk" });
+  assert.equal(countSummary("", 8, true, "10 min walk").title, "8 matching spots within a 10 min walk");
+  assert.equal(countSummary("outside", 0, false, "5 min walk").title, "No spots within a 5 min walk. See options");
+  assert.equal(countSummary("loading", 0, false, "").tone, "loading");
+  assert.equal(countSummary("failed", 0, false, "").tone, "failed");
 });
