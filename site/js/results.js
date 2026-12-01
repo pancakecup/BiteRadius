@@ -157,14 +157,16 @@ function distanceText(spot) {
 }
 
 // Every place the list can show, limited to the layers ticked under "Show on map": the creator's
-// spots (curated or community), my spots and other users' shared spots.
+// spots (curated or community), my spots and other users' shared spots. Unticked layers are
+// included too, so an empty radius can say what ticking them would reveal.
 function resultEntries(from) {
   const entries = [
-    ...(GROUPS.creator.on ? spots.map(s => ({ kind: s.source === "community" ? "community" : "curated", item: s })) : []),
-    ...(GROUPS.mine.on ? mySpots.map(s => ({ kind: "mine", item: s })) : []),
-    ...(GROUPS.others.on ? otherSpots.map(s => ({ kind: "others", item: s })) : [])
+    ...spots.map(s => ({ kind: s.source === "community" ? "community" : "curated", item: s })),
+    ...mySpots.map(s => ({ kind: "mine", item: s })),
+    ...otherSpots.map(s => ({ kind: "others", item: s }))
   ];
   for (const e of entries) {
+    e.layer = KIND_GROUP[e.kind];
     e.dist = from ? spotDistance(e.item, from) : null;
     e.item.dist = e.dist; // used by the spot's hover card and popup
   }
@@ -175,7 +177,8 @@ function resultEntries(from) {
 // the pin, the radius, the filters, the spots, the marks or the config change.
 function refreshRadius() {
   const from = pin ? pin.getLatLng() : null;
-  const all = resultEntries(from);
+  const loaded = resultEntries(from);
+  const all = loaded.filter(e => GROUPS[e.layer].on);
   const entries = all.filter(e => matchesFilters(e.item)); // F9
   const filtered = filtersActive();
   hideMapPins(all.filter(e => !entries.includes(e)));
@@ -192,10 +195,20 @@ function refreshRadius() {
 
   const limit = radiusWalkM();
   const inside = entries.filter(e => e.dist.walkM <= limit).sort((a, b) => a.dist.walkM - b.dist.walkM);
-  renderResults(inside, true, filtered
-    ? "No matching spots in this radius. Try a bigger one or clear the filters."
-    : "No spots in this radius. Try a bigger one.");
-  updateMapPins(entries, inside, nextRadiusWalkM());
+  const label = radiusLabel(radiusMode, Number(radiusSelect.value));
+  const noun = filtered ? "matching spots" : "spots";
+
+  let plan = null;
+  if (inside.length) {
+    renderResults(inside, true, "");
+  } else {
+    if (GROUPS.others.status === "idle") loadOtherSpots(); // once; it refreshes again when done
+    plan = emptyRadiusPlan(loaded, GROUPS, matchesFilters, limit);
+    const nearest = plan.suggestions[0];
+    const widen = nearest && RADIUS_OPTIONS[radiusMode].find(v => optionWalkM(v) >= nearest.dist.walkM);
+    renderEmptyRadius(plan, `No ${noun} within a ${label}.`, filtered, widen);
+  }
+  updateMapPins(entries, inside, nextRadiusWalkM(), plan ? plan.suggestions : []);
 
   const circleM = limit / travel.detourFactor;
   if (radiusCircle) {
@@ -208,16 +221,10 @@ function refreshRadius() {
     }).addTo(map);
   }
 
-  const label = radiusLabel(radiusMode, Number(radiusSelect.value));
-  const noun = filtered ? "matching spots" : "spots";
-  if (!entries.length) {
-    radiusStatusEl.textContent = filtered && all.length
-      ? "No spots match these filters."
-      : `Showing a ${label} around your pin.`;
-  } else if (!inside.length) {
-    const nearest = entries.reduce((a, b) => (a.dist.walkM <= b.dist.walkM ? a : b));
-    radiusStatusEl.textContent = `No ${noun} within a ${label}. The closest is ${nearest.item.name}, ` +
-      `about ${formatMinutes(nearest.dist.walkMin)} (${formatDistance(nearest.dist.walkM)}) away.`;
+  if (plan) {
+    radiusStatusEl.textContent = plan.state === "loading" ? "Loading spots…"
+      : plan.state === "failed" ? "Couldn't load spots."
+      : `No ${noun} within a ${label}.`;
   } else {
     const first = inside[0];
     radiusStatusEl.textContent = `${inside.length} of ${entries.length} ${noun} within a ${label}. ` +
@@ -236,9 +243,9 @@ function hideMapPins(entries) {
 
 // ---------- F7: map pins follow the results ----------
 // With a pin set: results get their list number on the pin, spots that the next larger radius
-// option would add are drawn translucent, and everything further away is hidden. With no pin,
-// every pin is shown without a number. Icons are only rebuilt when a pin's state changes.
-function updateMapPins(entries, inside, nextLimit) {
+// option would add (and any suggested for an empty radius) are drawn translucent, and everything
+// else is hidden. With no pin, every pin is shown without a number. Icons are only rebuilt when a pin's state changes.
+function updateMapPins(entries, inside, nextLimit, suggested = []) {
   const ranks = new Map(inside.map((e, i) => [e, i + 1]));
   for (const e of entries) {
     const user = isUserKind(e.kind);
@@ -247,7 +254,8 @@ function updateMapPins(entries, inside, nextLimit) {
     if (!marker) continue;
 
     const rank = ranks.get(e) || 0;
-    const near = !rank && !!e.dist && nextLimit !== null && e.dist.walkM <= nextLimit;
+    const near = !rank && !!e.dist &&
+      (suggested.includes(e) || (nextLimit !== null && e.dist.walkM <= nextLimit));
     if (e.dist && !rank && !near) {
       layer.removeLayer(marker); // also closes its popup
       continue;
@@ -292,7 +300,8 @@ function labelledRow(label, text) {
   return p;
 }
 
-function resultCard(entry, withDistance, rank) {
+// outside = suggested although it is beyond the radius
+function resultCard(entry, withDistance, rank, outside = false) {
   const s = entry.item;
   const li = el("li", `result-card is-${entry.kind}`);
 
@@ -317,6 +326,7 @@ function resultCard(entry, withDistance, rank) {
   body.appendChild(top);
 
   body.appendChild(el("h3", "result-name", s.name));
+  if (outside) body.appendChild(el("p", "result-outside", "Outside your radius"));
 
   // Ratings are hidden for now (F19); the rating column is still in the database and API
   const meta = [s.cuisine, s.priceLevel && `${s.priceLevel} ${PRICE_WORDS[s.priceLevel] || ""}`.trim()];
@@ -339,7 +349,7 @@ function resultCard(entry, withDistance, rank) {
   const actions = el("div", "result-actions");
   const show = el("button", "mark-btn", "Show on map");
   show.type = "button";
-  show.addEventListener("click", () => showOnMap(entry));
+  show.addEventListener("click", () => showOnMap(entry, outside));
   actions.appendChild(show);
   actions.appendChild(favButton(s));
   if (!isUserKind(entry.kind) && typeof s.mapsUrl === "string" && s.mapsUrl.startsWith("https://")) {
@@ -366,10 +376,15 @@ function renderResults(entries, withDistance, emptyText) {
 }
 
 // Open the spot's own popup on the map (and bring the map into view on phones, where it sits above the list)
-function showOnMap(entry) {
+// withPin also zooms so that both the pin and the spot are in view
+function showOnMap(entry, withPin = false) {
   const marker = groupOf(entry.kind).markers.get(entry.item.id);
   if (!marker || !map.hasLayer(marker)) return;
   document.getElementById("map").scrollIntoView({ block: "nearest" });
+  if (withPin && pin) {
+    map.fitBounds(L.latLngBounds([pin.getLatLng(), marker.getLatLng()]),
+      { padding: [60, 60], maxZoom: 17, animate: false });
+  }
   marker.openPopup();
 }
 

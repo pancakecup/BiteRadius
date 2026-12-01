@@ -35,6 +35,7 @@ There is no linter or frontend build step.
   - `map.js`: map setup (restricted to the boundary; uses CARTO tiles when opened via `file://` because OSM rejects requests without a Referer), the three layer groups (`GROUPS`: creator / mine / others), click-to-pin, reverse geocoding (Nominatim), "Use my location".
   - `lookup.js`: the pin lookup card (server name suggestions plus Overpass with endpoint fallback, timeout, cache, and `seq` counters that discard stale responses).
   - `my-spots.js`: user spots (loading, markers, cards, add form, delete).
+  - `empty-radius.js`: what the results area shows when nothing is in the radius (`emptyRadiusPlan` is pure and tested in Node).
   - `results.js`: favourites, cuisine and price filters (`matchesFilters`, applied in `refreshRadius` to both the list and the pins), radius, results list, "Surprise me", shared links.
   - `team-spots.js`: creator spots from `/api/locations`.
   - `main.js`: the "Show on map" checkboxes (choices in `localStorage` `biteradius.layers.v1`; the results list follows them), start-up calls, `/api/config`. Keep it last: calls that run at load time belong here.

@@ -47,10 +47,11 @@ const spotMarkers = new Map();         // id -> Leaflet marker (one map per laye
 const mineMarkers = new Map();
 const othersMarkers = new Map();
 
+// status: "idle" (never requested) | "loading" | "ok" | "error". A failed reload keeps "ok".
 const GROUPS = {
-  creator: { layer: spotLayer,   markers: spotMarkers,   box: "chk-creator", on: true },
-  mine:    { layer: mineLayer,   markers: mineMarkers,   box: "chk-mine",    on: true },
-  others:  { layer: othersLayer, markers: othersMarkers, box: "chk-others",  on: false }
+  creator: { layer: spotLayer,   markers: spotMarkers,   box: "chk-creator", on: true,  status: "idle" },
+  mine:    { layer: mineLayer,   markers: mineMarkers,   box: "chk-mine",    on: true,  status: "idle" },
+  others:  { layer: othersLayer, markers: othersMarkers, box: "chk-others",  on: false, status: "idle" }
 };
 // Result kinds -> layer group. "curated" and "community" both live in the creator's database.
 const KIND_GROUP = { curated: "creator", community: "creator", mine: "mine", others: "others" };

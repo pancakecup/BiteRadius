@@ -3,8 +3,6 @@
 // ---------- Food spots: read from the database (via /api/locations) and draw as pins ----------
 // (spotLayer and spotMarkers are defined with the other map layers in map.js)
 const spotsStatusEl = document.getElementById("spots-status");
-let creatorStatus = "loading";          // "loading" | "ok" | "error"
-
 
 // Pill-shaped marker showing the price level. Visited spots get a check mark
 // (not color alone) so the difference is clear to everyone.
@@ -119,6 +117,8 @@ function addSpotMarker(spot) {
 
 // Fetch all locations from the container's database and put them on the map
 async function loadLocations() {
+  const group = GROUPS.creator;
+  if (group.status !== "ok") group.status = "loading";
   try {
     const res = await fetch("/api/locations");
     if (!res.ok) throw new Error(`Server returned ${res.status}`);
@@ -128,10 +128,10 @@ async function loadLocations() {
     spotMarkers.clear();
     spots = locations.filter(s => Number.isFinite(s.lat) && Number.isFinite(s.lng));
     locations.forEach(addSpotMarker);
-    creatorStatus = "ok";
+    group.status = "ok";
   } catch (err) {
     console.error("Could not load locations:", err);
-    creatorStatus = "error";
+    if (group.status !== "ok") group.status = "error";
   }
   updateSpotsStatus();
   refreshRadius(); // the user's own spots can still be listed
@@ -140,14 +140,14 @@ async function loadLocations() {
 // One line summing up what each source holds
 function updateSpotsStatus() {
   const parts = [];
-  if (creatorStatus === "ok") {
+  if (GROUPS.creator.status === "ok") {
     const visited = spots.filter(s => s.visited).length;
     parts.push(`${spots.length} team picks (${visited} visited)`);
-  } else if (creatorStatus === "error") {
+  } else if (GROUPS.creator.status === "error") {
     parts.push("the team picks could not be loaded");
   }
-  if (mineLoaded) parts.push(`${mySpots.length} saved by you`);
-  if (othersLoaded) parts.push(`${otherSpots.length} shared by other users`);
+  if (GROUPS.mine.status === "ok") parts.push(`${mySpots.length} saved by you`);
+  if (GROUPS.others.status === "ok") parts.push(`${otherSpots.length} shared by other users`);
   if (!parts.length) { spotsStatusEl.textContent = "Loading spots…"; return; }
   const text = parts.join(", ");
   spotsStatusEl.textContent = text.charAt(0).toUpperCase() + text.slice(1) + ". Click a pin for details.";

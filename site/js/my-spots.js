@@ -15,8 +15,6 @@ const LEGACY_MARKS_KEY = "biteradius.userMarks.v1"; // browser-only marks from b
 
 let mySpots = [];
 let otherSpots = [];
-let mineLoaded = false;
-let othersLoaded = false;
 
 
 function validUserSpot(s) {
@@ -32,28 +30,35 @@ function drawUserSpots(kind, list) {
 }
 
 async function loadMySpots() {
+  const group = GROUPS.mine;
+  if (group.status !== "ok") group.status = "loading";
   try {
     const data = await api("GET", "/api/user-locations?include=mine");
     mySpots = (data.mine || []).filter(validUserSpot);
-    mineLoaded = true;
+    group.status = "ok";
     drawUserSpots("mine", mySpots);
   } catch (err) {
     console.warn("Could not load your spots:", err);
+    if (group.status !== "ok") group.status = "error";
   }
   updateSpotsStatus();
   refreshRadius();
   migrateLegacyMarks();
 }
 
-// Called every time "Other users' spots" is ticked, so newly shared spots show up
+// Called every time "Other users' spots" is ticked, so newly shared spots show up, and once when
+// the radius is empty, to learn whether ticking the box would help
 async function loadOtherSpots() {
+  const group = GROUPS.others;
+  if (group.status !== "ok") group.status = "loading";
   try {
     const data = await api("GET", "/api/user-locations?include=others");
     otherSpots = (data.others || []).filter(validUserSpot);
-    othersLoaded = true;
+    group.status = "ok";
     drawUserSpots("others", otherSpots);
   } catch (err) {
     console.warn("Could not load other users' spots:", err);
+    if (group.status !== "ok") group.status = "error";
   }
   updateSpotsStatus();
   refreshRadius();
