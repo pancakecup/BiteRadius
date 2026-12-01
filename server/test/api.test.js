@@ -53,25 +53,40 @@ const save = (body, headers = {}) => fetch(`${base}/api/user-locations`, {
 const cookieOf = res => res.headers.get("set-cookie").split(";")[0];
 const list = async cookie =>
   (await fetch(`${base}/api/user-locations`, { headers: cookie ? { cookie } : {} })).json();
+const suggested = async () => (await (await fetch(
+  `${base}/api/name-suggestions?lat=${spot.lat}&lng=${spot.lng}`)).json()).suggestions.map(s => s.name);
+// What the moderator does by hand
+const approve = id => {
+  const db = new DatabaseSync(userDb);
+  db.prepare("UPDATE user_locations SET approved = 1 WHERE location_id = ?").run(id);
+  db.close();
+};
 
-test("saves a spot, shares it without saying who added it, and blocks a duplicate", async () => {
-  const res = await save(spot);
+test("shows a shared spot to others only once approved, without saying who added it", async () => {
+  const res = await save({ ...spot, visibility: "public", approved: true }); // a client cannot approve itself
   assert.strictEqual(res.status, 201);
   const cookie = cookieOf(res);
   const { location } = await res.json();
 
-  assert.deepStrictEqual((await list(cookie)).mine.map(s => s.id), [location.id]);
+  assert.deepStrictEqual((await list(cookie)).mine.map(s => [s.id, s.approved]), [[location.id, false]]);
+  assert.ok(!(await list()).others.some(s => s.id === location.id));
+  assert.ok(!(await suggested()).includes(spot.name));
 
+  approve(location.id);
+  assert.strictEqual((await list(cookie)).mine[0].approved, true);
   const seenByOthers = (await list()).others.find(s => s.id === location.id);
   assert.ok(seenByOthers);
   assert.ok(!("ownerId" in seenByOthers));
+  assert.ok((await suggested()).includes(spot.name));
 
-  assert.strictEqual((await save(spot, { cookie })).status, 409);
+  assert.strictEqual((await save(spot, { cookie })).status, 409); // duplicate
 });
 
-test("keeps private spots from other users", async () => {
-  const res = await save({ ...spot, name: "Secret", visibility: "private" });
+test("keeps a spot private unless sharing is asked for, even if approved", async () => {
+  const res = await save({ ...spot, name: "Secret" });
   const { location } = await res.json();
+  assert.strictEqual(location.visibility, "private");
+  approve(location.id);
   assert.ok(!(await list()).others.some(s => s.id === location.id));
 });
 
@@ -94,17 +109,21 @@ test("only the owner can delete a spot", async () => {
   assert.strictEqual((await remove(cookieOf(mine))).status, 204);
 });
 
-// Keep this test last: it fills the shared map
-test("stops new shared spots when the shared map is full, but still saves private ones", async () => {
+// Keep this test last: it fills the approval queue
+test("stops new shared spots when too many are waiting, but still saves private ones", async () => {
   const db = new DatabaseSync(userDb);
-  const shared = db.prepare("SELECT COUNT(*) AS n FROM user_locations WHERE visibility = 'public'").get().n;
+  const waiting = db.prepare(`SELECT COUNT(*) AS n FROM user_locations
+    WHERE visibility = 'public' AND approved = 0`).get().n;
   const insert = db.prepare(`INSERT INTO user_locations
     (owner_id, location_id, name, cuisine, price_level, latitude, longitude, visibility, created_at)
     VALUES ('d_filler', ?, 'Filler', 'Other', '$', 43.65, -79.40, 'public', '2026-01-01')`);
-  for (let i = shared; i < 499; i++) insert.run(`filler-${i}`);
+  for (let i = waiting; i < 99; i++) insert.run(`filler-${i}`);
   db.close();
 
-  assert.strictEqual((await save({ ...spot, name: "Number 500" })).status, 201);
-  assert.strictEqual((await save({ ...spot, name: "Number 501" })).status, 409);
-  assert.strictEqual((await save({ ...spot, name: "Private", visibility: "private" })).status, 201);
+  const share = name => save({ ...spot, name, visibility: "public" });
+  assert.strictEqual((await share("Number 100")).status, 201);
+  assert.strictEqual((await share("Number 101")).status, 409);
+  assert.strictEqual((await save({ ...spot, name: "Private" })).status, 201);
+  approve(`filler-${waiting}`);
+  assert.strictEqual((await share("Number 101")).status, 201);
 });

@@ -3,7 +3,7 @@
 // ---------- User-curated spots (a separate database on the server, see server/user-store.js) ----------
 // "Mine":   spots saved from this device. An anonymous HttpOnly cookie identifies the device, so
 //           there is no sign-in; clearing cookies or switching browsers loses access to them.
-// "Others": spots other users chose to share (name and place only; who added them is never sent).
+// "Others": spots other users shared and the team approved (who added them is never sent).
 // "Copy SQL" still turns one of my spots into an INSERT for server/data/biteradius.sql, which is
 // how a spot joins the creator's picks.
 // Same list as the cuisines table in server/data/biteradius.sql (the server checks against it)
@@ -182,7 +182,7 @@ function userSpotCard(spot, kind) {
   if (dist) box.appendChild(el("p", "spot-meta", dist));
 
   if (kind === "others") {
-    box.appendChild(el("p", "lookup-badge", "Shared by another BiteRadius user. Not checked by the BiteRadius team."));
+    box.appendChild(el("p", "lookup-badge", "Shared by another BiteRadius user. Details not verified."));
     return box;
   }
 
@@ -220,9 +220,13 @@ function userSpotCard(spot, kind) {
 }
 
 function visibilityText(spot) {
-  return spot.visibility === "private"
-    ? "Private: only you can see it. Saved on this device; clearing cookies loses access."
-    : "Shared: other users see its name and place. Saved on this device; clearing cookies loses access.";
+  let who = "Private: only you can see it.";
+  if (spot.visibility === "public") {
+    who = spot.approved
+      ? "Shared: other users see its name and place."
+      : "Waiting for approval: only you can see it until the team approves it.";
+  }
+  return `${who} Saved on this device; clearing cookies loses access.`;
 }
 
 async function removeMySpot(spot, button, errorEl) {
@@ -352,8 +356,7 @@ function markForm(latlng) {
   const share = document.createElement("input");
   share.type = "checkbox";
   share.id = "mark-share";
-  share.checked = true;
-  const shareLabel = el("label", "mark-check", " Share with other users (name and place only)");
+  const shareLabel = el("label", "mark-check", " Share with other users once approved (name and place only)");
   shareLabel.prepend(share);
   form.appendChild(shareLabel);
   form.appendChild(el("p", "lookup-badge", "Saved on this device. Clearing cookies loses access to it."));

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Changes container environment variables on the running service (the live "config update" demo).
 # Usage: deploy/set-config.sh BANNER_TEXT="Hello class" [DETOUR_FACTOR=1.5] [WALK_M_PER_MIN=90]
-# Variables you do not pass keep the values from deploy/config.env, and the complete set is sent.
+# Variables you do not pass take the values from deploy/config.env, and the complete set is sent.
+# The next deploy sends config.env again, so edit that file to keep a change.
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 [[ $# -gt 0 ]] || fail 'Usage: set-config.sh BANNER_TEXT="Hello" [DETOUR_FACTOR=1.5] [WALK_M_PER_MIN=90]'
@@ -20,7 +21,6 @@ CURRENT_IMAGE="$(aws ecs describe-express-gateway-service --service-arn "$ARN" -
 CURRENT_IMAGE="${CURRENT_IMAGE:-$REPO_URI:latest}"
 
 log "Updating config (image stays $CURRENT_IMAGE)"
-aws ecs update-express-gateway-service --service-arn "$ARN" \
-  --primary-container "$(jq -cn --arg image "$CURRENT_IMAGE" --argjson env "$(env_json)" '{image:$image, environment:$env}')" >/dev/null
+update_service "$CURRENT_IMAGE"
 
 echo "Update started. Expect about 6 to 8 minutes for the canary rollout to reach 100% of traffic."

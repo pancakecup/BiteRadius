@@ -8,8 +8,8 @@ TAG="${1:-latest}"
 aws ecr describe-images --repository-name "$APP_NAME" --image-ids imageTag="$TAG" >/dev/null 2>&1 \
   || fail "No image tagged '$TAG' in ECR. Run deploy/push-image.sh first."
 
-PRIMARY="$(jq -cn --arg image "$REPO_URI:$TAG" --argjson env "$(env_json)" \
-  '{image:$image, containerPort:8080, environment:$env}')"
+role_exists "$TASK_ROLE_NAME" || fail "Role $TASK_ROLE_NAME not found. Run deploy/05-setup-dynamodb.sh first."
+PRIMARY="$(primary_container "$REPO_URI:$TAG")"
 SCALING="$(jq -cn --argjson min "$MIN_TASKS" --argjson max "$MAX_TASKS" '{minTaskCount:$min, maxTaskCount:$max}')"
 
 EXTRA=()
@@ -23,6 +23,7 @@ for attempt in 1 2 3 4; do
         --service-name "$APP_NAME" \
         --execution-role-arn "$EXEC_ROLE_ARN" \
         --infrastructure-role-arn "$INFRA_ROLE_ARN" \
+        --task-role-arn "$TASK_ROLE_ARN" \
         --primary-container "$PRIMARY" \
         --health-check-path /healthz \
         --scaling-target "$SCALING" \

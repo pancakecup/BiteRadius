@@ -6,7 +6,7 @@ Date: November 30, 2026. Branch: `rebuild`.
 
 - `rebuild` was created from `main` at `a3cf18d` and pushed to GitHub.
 - Commit `e101bfe` holds all the fixes in section 3. This file was written after that commit.
-- A whole-repo audit found 18 issues. **8 are fixed and 10 are open.**
+- A whole-repo audit found 18 issues. **8 are fixed, 2 more (2 and 4) are written but not run on AWS, and 8 are open.**
 - Nothing from this branch has been merged or deployed.
 
 > **Warning:** merging into `main` starts a deploy to AWS (`.github/workflows/deploy.yml`).
@@ -56,26 +56,27 @@ pasting it.
 
 ### Blockers
 
-1. **Saved spots are lost on AWS (audit issue 2).** The default store is a SQLite file inside the container
-   (`USER_DB_PATH` in the `Dockerfile`), and the deploy never sets `USER_STORE`. Every deploy erases saved spots, and
-   two running tasks show different ones. Choose one:
-   - Turn saving off on AWS. This needs new code; there is no setting for it yet.
-   - Finish DynamoDB: add the AWS SDK packages to `server/package.json`, create the table, add a task role and pass
-     the settings to the container. The adapter in `user-store.js` is untested. The draft plan is in section 6 of
-     `BiteRadius_UserLocations_Handoff.md`.
+1. **Set up DynamoDB on AWS (audit issue 2).** The code is written: SDK packages, `deploy/05-setup-dynamodb.sh`
+   (table and task role), and the settings passed to the container. **Before merging**, run
+   `deploy/02-setup-iam.sh` and `deploy/05-setup-dynamodb.sh`. After the first deploy, save a spot, deploy again and
+   check it is still there. The deploy wait does not test saving. The adapter has only been tested with a stand-in
+   client, and the shell scripts only for syntax.
 2. **Run the pull request check.** Open a pull request from `rebuild` to `main` and get it green. This is the first
    real run of the container check and of the tests on Node 22.
 3. **Test one full deploy on AWS**, including the new wait step and a rollback. Whether the AWS resources and GitHub
    secrets are already set up was not checked; see "Deploy to AWS" in `README.md`.
-4. **Check the settings survive a deploy (audit issue 4).** The deploy sends only the new image. The README warns that
-   settings may then be lost. If `TRUST_PROXY` is lost, all visitors share one rate limit. If so, send the full
-   settings with every update (`deploy.yml`, `deploy.sh`, `rollback.sh`).
+4. **Check the settings on AWS (audit issue 4).** Every deploy, rollback and `set-config.sh` now sends the image,
+   all settings and the task role. Confirm with `deploy/status.sh` after a deploy. Two side effects: live
+   `set-config.sh` changes last only until the next deploy, and images built before this change cannot be rolled back to.
 5. **Replace the test data.** All 6 spots in `biteradius.sql` are fictional, and the dish photos are placeholders.
+6. **Approve shared spots.** Written, not yet tried on AWS: a shared spot is visible only to its owner until a team
+   member approves it (see "Approving shared spots" in `README.md`). At most 100 can wait. A flood can still fill the
+   queue and block new sharing until someone deletes the junk. Fill in the names; both need AWS console access:
+   - Moderator: _to be named_
+   - Backup: _to be named_
 
 ### Strongly recommended
 
-6. **Decide how shared spots are moderated.** Someone can still fill all 500 places and block new shared spots until
-   the junk is hidden by hand (`hidden` column). Options: approve spots before they appear, or make private the default.
 7. **Label manual deploys correctly (audit issue 8).** `deploy/push-image.sh` tags uncommitted code with the last
    commit ID. Stop the script if `git status --porcelain` shows changes.
 8. **Handle Overpass timeouts (audit issue 9).** In `queryOverpass` (`lookup.js`), a reply with a `remark` field and no
@@ -102,5 +103,5 @@ Also set `ALERT_EMAIL` in `deploy/config.env` (still a placeholder) before runni
 
 - The deploy wait adds several minutes to each deploy. Redeploying the version that is already live passes without
   proving anything new.
-- The 500-spot cap counts only spots that are not hidden. Two saves at the same moment could pass it slightly on
-  DynamoDB.
+- The 500-spot cap in section 3 (issue 3) was replaced by a cap of 100 spots waiting for approval. Two saves at the
+  same moment could pass it slightly on DynamoDB.

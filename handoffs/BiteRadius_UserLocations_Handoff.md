@@ -9,8 +9,9 @@ pin, reverse-geocode, Overpass and hover-card work.
 
 - **Store:** `server/user-store.js` has two adapters behind one interface. **SQLite** (`server/data/user-locations.db`,
   the default) is used locally and in Docker with the `userdata` volume. **DynamoDB** (`USER_STORE=dynamodb`) follows §4.1
-  and is required on ECS. The DynamoDB adapter is untested and needs `npm install @aws-sdk/client-dynamodb @aws-sdk/lib-dynamodb`.
-- **No new npm dependencies.** The server has a small cookie reader and an in-memory rate limiter instead of `cookie-parser`
+  and is required on ECS. The AWS parts of §6 are now written (`deploy/05-setup-dynamodb.sh`, task role, settings sent on
+  every update). Neither they nor the adapter has run against real AWS.
+- **Only the AWS SDK was added** as a new dependency. The server has a small cookie reader and an in-memory rate limiter instead of `cookie-parser`
   and `express-rate-limit`. `helmet` was skipped because of the CSP risk in §8.1.
 - **`Secure` cookie** follows `req.secure`, not `NODE_ENV`, because the Docker image sets `NODE_ENV=production` but runs over
   plain http locally. On AWS set `TRUST_PROXY=1` so `req.secure` and `req.ip` see the load balancer's headers.
@@ -18,9 +19,11 @@ pin, reverse-geocode, Overpass and hover-card work.
   so the draft's JSON check would have blocked it.
 - **Extras:** duplicate check (same owner, same name, within 25 m, returns 409); DELETE returns 404 for rows that are not yours;
   JSON error handler; old localStorage marks are migrated once as **private** spots.
-- **Front end:** the add form defaults to **shared**, with a checkbox to make the spot private.
+- **Front end:** the add form defaults to **private**, with a checkbox to share the spot.
+- **Moderation:** a shared spot is visible to others only after a team member sets `approved` by hand. This replaces the
+  `hidden` flag in the draft below. See "Approving shared spots" in `README.md`.
 - **Tested:** curl against every route, plus a headless-Chrome run of migration, suggestions, add, duplicate, layer toggles,
-  remove and reload. **Not tested:** `docker build`, the DynamoDB adapter, and anything on AWS (§6 is still to do).
+  remove and reload. **Not tested:** `docker build`, the DynamoDB adapter against DynamoDB, and anything on AWS.
 
 Original design notes follow.
 

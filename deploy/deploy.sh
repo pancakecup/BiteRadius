@@ -7,8 +7,7 @@ TAG="${1:-$(git -C "$ROOT_DIR" rev-parse HEAD 2>/dev/null || date +%Y%m%d%H%M%S)
 bash "$DEPLOY_DIR/push-image.sh" "$TAG"
 
 log "Updating the service to $TAG"
-aws ecs update-express-gateway-service --service-arn "$(service_arn)" \
-  --primary-container "$(jq -cn --arg image "$REPO_URI:$TAG" '{image:$image}')" >/dev/null
+update_service "$REPO_URI:$TAG"
 
 echo "Deployment started. Express Mode uses a canary rollout: expect about 6 to 8 minutes until 100% of traffic is on the new version."
 echo "Watch it with: deploy/status.sh"

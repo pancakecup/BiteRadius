@@ -274,7 +274,7 @@ const SOURCE_TAGS = {
   curated:   { label: "Curated",   title: "Picked by the BiteRadius team" },
   community: { label: "Community", title: "Suggested by a user and added by the BiteRadius team" },
   mine:      { label: "Your spot", title: "Saved by you on this device" },
-  others:    { label: "Shared",    title: "Added by another BiteRadius user, not checked by the team" }
+  others:    { label: "Shared",    title: "Added by another BiteRadius user, details not verified" }
 };
 const PRICE_WORDS = { "$": "Budget", "$$": "Moderate", "$$$": "Upscale" };
 
@@ -329,7 +329,7 @@ function resultCard(entry, withDistance, rank) {
   if (entry.kind === "mine") {
     body.appendChild(el("p", "result-note", visibilityText(s)));
   } else if (entry.kind === "others") {
-    body.appendChild(el("p", "result-note", "Shared by another user. Not checked by the BiteRadius team."));
+    body.appendChild(el("p", "result-note", "Shared by another user. Details not verified."));
   } else {
     body.appendChild(el("p", "result-visit",
       s.visited ? `Visited${s.visitedOn ? " on " + s.visitedOn : ""}` : "Not visited yet"));
