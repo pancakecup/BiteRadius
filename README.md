@@ -45,6 +45,8 @@ docker compose up --build
 # open http://localhost:8080
 ```
 
+To run the tests: `cd server && npm test`.
+
 ## Adding your own spots
 
 Drop a pin and choose **Add a spot here**. The form offers names of known spots and OpenStreetMap
@@ -52,7 +54,8 @@ businesses near the pin. Spots are saved on the server in their own database
 (`server/data/user-locations.db`, or the `userdata` volume in Docker), separate from the team's picks.
 A browser cookie identifies your device, so there is no sign-in, but clearing cookies loses access
 to your spots. Choose whether each spot is shared; shared spots show their name and place to other
-users, never who added them. Use the **Show on map** checkboxes to show any mix of team picks, your
+users, never who added them. The shared map holds 500 spots; after that, new spots can only be saved
+privately. Use the **Show on map** checkboxes to show any mix of team picks, your
 spots and other users' spots. To start over, stop the server and delete `server/data/user-locations.db`.
 
 **Not ready for AWS:** on ECS the default store lives inside each container, so user-added spots
@@ -97,7 +100,8 @@ deploy/03-create-service.sh          # creates the Express Mode service; prints 
 | `ECS_SERVICE_ARN` | the service ARN printed by step `03` |
 
 4. **Push to `main`.** The workflow validates the SQL, builds the image, pushes `:<commit SHA>` and
-   `:latest` to ECR, and updates the service to the SHA image. No AWS keys are stored in GitHub (OIDC).
+   `:latest` to ECR, updates the service to the SHA image, and waits until the new version is the one
+   answering (it fails if that does not happen). No AWS keys are stored in GitHub (OIDC).
 
 ## Day-to-day commands
 

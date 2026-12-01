@@ -100,12 +100,14 @@ console.log(`User locations store: ${userStore.kind}`);
 const { insideArea } = require(path.join(SITE_DIR, "js", "boundary.js"));
 
 const MAX_SPOTS_PER_OWNER = 50;
+// A new cookie gets a new owner, so the per-owner limit cannot stop a script. This bounds the damage.
+const MAX_PUBLIC_SPOTS = 500;
 const DUPLICATE_RADIUS_M = 25;   // the same owner cannot save the same name twice this close
 const SUGGEST_RADIUS_M = 75;     // name suggestions for a dropped pin
 const CUISINES = new Set(db.prepare("SELECT name FROM cuisines").all().map(r => r.name));
 const PRICE_LEVELS = ["$", "$$", "$$$"];
 
-// Straight-line distance in metres (same formula as distanceM in site/js/app.js)
+// Straight-line distance in metres (same formula as distanceM in site/js/util.js)
 function distanceM(lat1, lng1, lat2, lng2) {
   const R = 6371000, rad = Math.PI / 180;
   const dLat = (lat2 - lat1) * rad, dLng = (lng2 - lng1) * rad;
@@ -255,6 +257,11 @@ app.post("/api/user-locations", sameOrigin, jsonOnly, writeLimit,
     const dup = mine.find(r => r.name.toLowerCase() === v.name.toLowerCase() &&
       distanceM(r.lat, r.lng, v.lat, v.lng) <= DUPLICATE_RADIUS_M);
     if (dup) return res.status(409).json({ error: `You already saved ${dup.name} here.` });
+
+    // Hidden rows are not counted, so hiding junk frees up room
+    if (v.visibility === "public" && (await userStore.listOthers(null)).length >= MAX_PUBLIC_SPOTS) {
+      return res.status(409).json({ error: "The shared map is full. Untick sharing to save this spot privately." });
+    }
 
     const item = { ownerId: req.ownerId, locationId: crypto.randomUUID(), ...v,
                    createdAt: new Date().toISOString() };

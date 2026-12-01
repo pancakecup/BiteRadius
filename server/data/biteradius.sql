@@ -71,7 +71,7 @@ FROM locations l
 JOIN cuisines c ON c.cuisine_id = l.cuisine_id;
 
 -- ---------- TEST DATA: 5 fictional spots (names are placeholders; coordinates are approximate neighbourhood locations inside the service area) ----------
-INSERT OR IGNORE INTO locations
+INSERT INTO locations
     (name, cuisine_id, latitude, longitude, address, neighbourhood,
      price_level, visited, visited_on, signature_dish, dish_image, rating, maps_url)
 VALUES
@@ -106,7 +106,7 @@ VALUES
      'https://www.google.com/maps/search/?api=1&query=Test+Bakery+Toronto');
 
 -- ---------- TEST DATA: 1 fictional community submission (source = 'community') ----------
-INSERT OR IGNORE INTO locations
+INSERT INTO locations
     (name, cuisine_id, latitude, longitude, address, neighbourhood,
      price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
 VALUES
