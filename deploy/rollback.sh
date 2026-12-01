@@ -15,6 +15,5 @@ aws ecr describe-images --repository-name "$APP_NAME" --image-ids imageTag="$TAG
   || fail "No image tagged '$TAG' in ECR"
 
 log "Rolling back to $TAG"
-aws ecs update-express-gateway-service --service-arn "$(service_arn)" \
-  --primary-container "$(jq -cn --arg image "$REPO_URI:$TAG" '{image:$image}')" >/dev/null
+update_service "$REPO_URI:$TAG"
 echo "Rollback started (canary rollout, about 6 to 8 minutes)."

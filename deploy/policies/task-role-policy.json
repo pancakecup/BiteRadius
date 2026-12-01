@@ -1,0 +1,9 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Sid": "ReadAndWriteUserSpotsOnly",
+    "Effect": "Allow",
+    "Action": ["dynamodb:PutItem", "dynamodb:Query", "dynamodb:Scan", "dynamodb:DeleteItem"],
+    "Resource": "arn:aws:dynamodb:__REGION__:__ACCOUNT_ID__:table/__USER_TABLE__"
+  }]
+}

@@ -17,5 +17,15 @@ jobs:
         run: |
           npm ci
           npm run build-db
+      - name: Run tests
+        working-directory: server
+        run: npm test
       - name: Build image
         run: docker build -t biteradius:pr .
+      - name: Start the container and check it answers
+        run: |
+          docker run -d --name biteradius -p 8080:8080 biteradius:pr
+          if ! curl -fsS --retry 15 --retry-delay 2 --retry-all-errors http://localhost:8080/healthz; then
+            docker logs biteradius
+            exit 1
+          fi

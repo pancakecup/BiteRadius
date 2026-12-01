@@ -55,8 +55,30 @@ jobs:
       - name: Deploy the commit SHA image to ECS Express Mode
         env:
           REPO: ${{ steps.ecr.outputs.registry }}/${{ secrets.ECR_REPOSITORY }}
+          ECS_SERVICE_ARN: ${{ secrets.ECS_SERVICE_ARN }}
         run: |
-          aws ecs update-express-gateway-service \
-            --service-arn "${{ secrets.ECS_SERVICE_ARN }}" \
-            --primary-container "{\"image\": \"$REPO:${{ github.sha }}\"}"
+          # Sends the image with the task role and the settings in deploy/config.env
+          source deploy/lib.sh
+          update_service "$REPO:${{ github.sha }}"
           echo "Deployment started for ${{ github.sha }}. Express Mode uses a canary rollout (about 6 to 8 minutes)."
+
+      # The canary first sends only a little traffic to the new version, and AWS can still roll back.
+      # So require every answer for about 4 minutes (longer than the 3-minute bake) to be the new one.
+      - name: Wait until the new version is serving
+        timeout-minutes: 25
+        run: |
+          host=$(aws ecs describe-express-gateway-service --service-arn "${{ secrets.ECS_SERVICE_ARN }}" --output json             | grep -oE '[a-zA-Z0-9.-]+.ecs.[a-z0-9-]+.on.aws' | head -n 1 || true)
+          if [ -z "$host" ]; then echo "::error::Could not find the service URL"; exit 1; fi
+          want="\"version\":\"${GITHUB_SHA::7}\""
+          streak=0
+          for attempt in $(seq 1 120); do
+            if curl -fsS --max-time 5 "https://$host/api/config" | grep -qF "$want"; then
+              streak=$((streak + 1))
+            else
+              streak=0
+            fi
+            if [ "$streak" -ge 24 ]; then echo "Version ${GITHUB_SHA::7} is live."; exit 0; fi
+            sleep 10
+          done
+          echo "::error::Version ${GITHUB_SHA::7} did not take over. AWS may have rolled it back."
+          exit 1

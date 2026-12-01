@@ -42,10 +42,10 @@
       "Resource": "*"
     },
     {
-      "Sid": "PassOnlyTheTwoServiceRoles",
+      "Sid": "PassOnlyTheServiceRoles",
       "Effect": "Allow",
       "Action": "iam:PassRole",
-      "Resource": ["__EXEC_ROLE_ARN__", "__INFRA_ROLE_ARN__"],
+      "Resource": ["__EXEC_ROLE_ARN__", "__INFRA_ROLE_ARN__", "__TASK_ROLE_ARN__"],
       "Condition": {
         "StringEquals": { "iam:PassedToService": ["ecs.amazonaws.com", "ecs-tasks.amazonaws.com"] }
       }

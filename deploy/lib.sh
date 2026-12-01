@@ -35,9 +35,12 @@ REPO_URI="$REGISTRY/$APP_NAME"
 EXEC_ROLE_NAME="$APP_NAME-task-execution-role"
 INFRA_ROLE_NAME="$APP_NAME-express-infra-role"
 GH_ROLE_NAME="$APP_NAME-github-deploy-role"
+TASK_ROLE_NAME="$APP_NAME-task-role"
+USER_TABLE="$APP_NAME-user-locations"
 EXEC_ROLE_ARN="arn:aws:iam::$ACCOUNT_ID:role/$EXEC_ROLE_NAME"
 INFRA_ROLE_ARN="arn:aws:iam::$ACCOUNT_ID:role/$INFRA_ROLE_NAME"
 GH_ROLE_ARN="arn:aws:iam::$ACCOUNT_ID:role/$GH_ROLE_NAME"
+TASK_ROLE_ARN="arn:aws:iam::$ACCOUNT_ID:role/$TASK_ROLE_NAME"
 
 SERVICE_ARN_FILE="$DEPLOY_DIR/.service-arn"
 EXPECTED_SERVICE_ARN="arn:aws:ecs:$AWS_REGION:$ACCOUNT_ID:service/default/$APP_NAME"
@@ -55,7 +58,22 @@ service_arn() {
 env_json() {
   jq -cn \
     --arg walk "$WALK_M_PER_MIN" --arg detour "$DETOUR_FACTOR" --arg banner "$BANNER_TEXT" --arg proxy "$TRUST_PROXY" \
-    '[{name:"WALK_M_PER_MIN",value:$walk},{name:"DETOUR_FACTOR",value:$detour},{name:"BANNER_TEXT",value:$banner},{name:"TRUST_PROXY",value:$proxy}]'
+    --arg table "$USER_TABLE" --arg region "$AWS_REGION" \
+    '[{name:"WALK_M_PER_MIN",value:$walk},{name:"DETOUR_FACTOR",value:$detour},{name:"BANNER_TEXT",value:$banner},{name:"TRUST_PROXY",value:$proxy},
+      {name:"USER_STORE",value:"dynamodb"},{name:"USER_TABLE",value:$table},{name:"AWS_REGION",value:$region}]'
+}
+
+# The complete container definition for an image
+primary_container() {
+  jq -cn --arg image "$1" --argjson env "$(env_json)" '{image:$image, containerPort:8080, environment:$env}'
+}
+
+# Every update sends the complete settings, so none depend on AWS keeping the previous ones.
+# Without USER_STORE and the task role, saved spots would go back to the container's own disk.
+update_service() {
+  aws ecs update-express-gateway-service --service-arn "$(service_arn)" \
+    --task-role-arn "$TASK_ROLE_ARN" \
+    --primary-container "$(primary_container "$1")" >/dev/null
 }
 
 # Find the public URL in the describe output without depending on its exact structure
@@ -75,7 +93,8 @@ service_url_text() {
 render() {
   sed -e "s|__ACCOUNT_ID__|$ACCOUNT_ID|g" -e "s|__REGION__|$AWS_REGION|g" \
       -e "s|__APP_NAME__|$APP_NAME|g" -e "s|__GITHUB_REPO__|$GITHUB_REPO|g" \
-      -e "s|__EXEC_ROLE_ARN__|$EXEC_ROLE_ARN|g" -e "s|__INFRA_ROLE_ARN__|$INFRA_ROLE_ARN|g" "$1"
+      -e "s|__EXEC_ROLE_ARN__|$EXEC_ROLE_ARN|g" -e "s|__INFRA_ROLE_ARN__|$INFRA_ROLE_ARN|g" \
+      -e "s|__TASK_ROLE_ARN__|$TASK_ROLE_ARN|g" -e "s|__USER_TABLE__|$USER_TABLE|g" "$1"
 }
 
 role_exists() { aws iam get-role --role-name "$1" >/dev/null 2>&1; }

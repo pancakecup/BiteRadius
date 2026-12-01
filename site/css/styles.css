@@ -63,19 +63,18 @@ body {
 }
 .status.is-set { color: var(--charcoal); }
 .status.is-warn { color: var(--tomato); }
-.area-title { margin-top: 24px !important; }
 .area-note { margin: 0; color: var(--muted); font-size: 0.95rem; }
-#nearby { margin-top: 8px; }
+#nearby:not(:empty) { margin-top: 8px; }
 
 /* F3: radius selector */
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }
-.radius { margin: 0 0 8px; padding: 0; border: 0; }
-.radius-mode { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 8px; }
-.radius-mode label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
-.radius-mode input { accent-color: var(--tomato); }
+.radius { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 16px 0 12px; padding: 0; border: 0; }
+.radius-title { font: 600 1rem var(--font-head); }
+.radius label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.radius input { accent-color: var(--tomato); }
 .radius-label { margin-right: 6px; font-weight: 500; }
 #radius-value, #filter-cuisine {
   padding: 6px 8px;
@@ -96,7 +95,6 @@ body {
 .filter-fav input { accent-color: var(--tomato); }
 
 /* F10: use my location */
-.locate-btn { margin-top: 10px; }
 .locate-note { margin: 4px 0 0; color: var(--muted); font-size: 0.8rem; }
 
 /* Pin marker */
@@ -123,7 +121,9 @@ body {
 
 /* Mobile: map on top, results below */
 @media (max-width: 800px) {
-  .layout { grid-template-columns: 1fr; grid-template-rows: 55vh auto; }
+  body { height: auto; } /* one page scroll, not a small scrolling panel under the map */
+  .layout { flex: none; grid-template-columns: 1fr; grid-template-rows: 55vh auto; }
+  .panel { padding: 12px 16px 20px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -153,6 +153,9 @@ body {
 
 .spot-popup { font-family: var(--font-body); }
 .spot-img { display: block; width: 100%; max-height: 120px; object-fit: cover; border-radius: 8px; margin-bottom: 8px; }
+/* Cuisine icon shown when a spot has no dish photo (sized by .spot-img, .spot-card-img, .result-img) */
+div.dish-placeholder { display: flex; align-items: center; justify-content: center; background: #F3E9DC; font-size: 2.5rem; line-height: 1; }
+.spot-img.dish-placeholder { height: 80px; }
 .spot-name { margin: 0 0 4px; font: 600 1rem/1.3 var(--font-head); }
 .spot-popup p { margin: 0 0 4px; }
 .spot-meta { color: var(--muted); font-size: 0.9rem; }
@@ -271,6 +274,34 @@ body {
 }
 .tag-legend .tag { margin-right: 6px; }
 
+/* Count button under the pin status: how many spots are in range, and a jump to the list */
+.count-btn {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  width: 100%; min-height: 52px; margin-top: 8px; padding: 8px 16px;
+  border: 2px solid var(--tomato); border-radius: 12px;
+  background: var(--tomato); color: var(--white);
+  font: 0.85rem var(--font-body); text-align: left; cursor: pointer;
+}
+.count-btn[hidden] { display: none; }
+.count-btn strong { display: block; font: 600 1rem/1.3 var(--font-head); }
+.count-btn.is-loading { border-color: var(--muted); background: var(--white); color: var(--charcoal); }
+.count-btn.is-none { border-color: var(--charcoal); background: var(--white); color: var(--charcoal); }
+.count-btn.is-failed { background: var(--white); color: var(--tomato); }
+
+/* Collapsed filters, map layers and notes */
+.more { background: var(--white); border-radius: 12px; box-shadow: 0 1px 4px rgba(17, 24, 39, 0.12); }
+.more summary { padding: 10px 14px; font: 600 0.95rem var(--font-head); cursor: pointer; }
+.more > :not(summary) { margin-left: 14px; margin-right: 14px; }
+.more > :last-child { padding-bottom: 12px; }
+.more .layer-toggles { padding: 0; box-shadow: none; }
+
+.results-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 20px 0 8px; }
+.panel .results-head h2 { margin: 0; scroll-margin-top: 12px; }
+.map-area { margin-top: 24px; }
+@media (prefers-reduced-motion: no-preference) {
+  html, .panel { scroll-behavior: smooth; }
+}
+
 /* Results list: one card per spot in the radius, closest first */
 .results { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .result-card {
@@ -286,7 +317,7 @@ body {
 .result-img { flex: 0 0 96px; width: 96px; object-fit: cover; }
 .result-body { flex: 1; min-width: 0; padding: 10px 14px 12px; }
 .result-body p { margin: 2px 0 0; }
-.result-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.result-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; }
 .result-who { display: flex; align-items: center; gap: 6px; }
 .result-rank {
   display: inline-block;
@@ -304,6 +335,8 @@ body {
 .result-row { font-size: 0.9rem; overflow-wrap: anywhere; }
 .result-visit { font-size: 0.85rem; font-weight: 500; }
 .result-note { color: var(--muted); font-size: 0.85rem; font-style: italic; }
+.result-outside { font-size: 0.85rem; font-weight: 500; color: var(--muted); }
+.result-empty p { margin: 0; }
 .result-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 8px; }
 .result-empty { padding: 12px 16px; background: var(--white); border-radius: 12px; color: var(--muted); }
 
@@ -347,8 +380,8 @@ body {
 /* Favourite star button, "Surprise me" and the shareable link */
 .fav-btn[aria-pressed="true"] { background: var(--saffron); }
 .spot-popup .fav-btn, .lookup-card .fav-btn { margin-bottom: 6px; }
-.view-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.view-actions .mark-btn:disabled { cursor: default; }
+.view-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.view-actions .mark-btn:disabled, #clear-pin-btn:disabled { cursor: default; }
 .share-url { width: 100%; margin-top: 4px; padding: 6px 8px; font: 0.85rem var(--font-body); }
 .share-url[hidden] { display: none; }
 

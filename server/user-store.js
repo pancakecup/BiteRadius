@@ -8,12 +8,15 @@
 //                       Good for local runs and Docker with a volume. NOT for ECS: Fargate disks are
 //                       ephemeral and not shared between tasks.
 //   USER_STORE=dynamodb DynamoDB table USER_TABLE (default biteradius-user-locations), partition key
-//                       ownerId, sort key locationId. Needs `npm install @aws-sdk/client-dynamodb
-//                       @aws-sdk/lib-dynamodb` and an ECS task role (see handoffs/). Untested.
+//                       ownerId, sort key locationId. Used on ECS: deploy/05-setup-dynamodb.sh creates
+//                       the table and the task role.
 //
 // Items use the same camelCase field names as /api/locations:
 //   { ownerId, locationId, name, cuisine, priceLevel, lat, lng, address, neighbourhood,
-//     signatureDish, visibility: "public"|"private", createdAt, hidden }
+//     signatureDish, visibility: "public"|"private", createdAt, approved }
+//
+// A public spot is shown to other users only once a team member sets approved (see README.md).
+// New rows have no approval.
 const fs = require("fs");
 const path = require("path");
 
@@ -36,11 +39,15 @@ function createSqliteStore(dbPath) {
       signature_dish  TEXT    NOT NULL DEFAULT '',
       visibility      TEXT    NOT NULL CHECK (visibility IN ('public', 'private')),
       created_at      TEXT    NOT NULL,
-      -- Moderation: set to 1 by hand to hide a row from other users (the owner still sees it)
-      hidden          INTEGER NOT NULL DEFAULT 0 CHECK (hidden IN (0, 1))
+      -- Moderation: set to 1 by hand to show a public row to other users
+      approved        INTEGER NOT NULL DEFAULT 0 CHECK (approved IN (0, 1))
     );
     CREATE INDEX IF NOT EXISTS idx_user_locations_owner ON user_locations(owner_id);
   `);
+  // Databases made before approval existed: their shared spots start as waiting
+  if (!db.prepare("PRAGMA table_info(user_locations)").all().some(c => c.name === "approved")) {
+    db.exec("ALTER TABLE user_locations ADD COLUMN approved INTEGER NOT NULL DEFAULT 0 CHECK (approved IN (0, 1))");
+  }
 
   const insert = db.prepare(`
     INSERT INTO user_locations (owner_id, location_id, name, cuisine, price_level, latitude, longitude,
@@ -49,14 +56,16 @@ function createSqliteStore(dbPath) {
       :address, :neighbourhood, :signatureDish, :visibility, :createdAt)`);
   const mine = db.prepare("SELECT * FROM user_locations WHERE owner_id = ? ORDER BY created_at");
   const others = db.prepare(`SELECT * FROM user_locations
-    WHERE visibility = 'public' AND owner_id <> ? AND hidden = 0 ORDER BY created_at`);
+    WHERE visibility = 'public' AND owner_id <> ? AND approved = 1 ORDER BY created_at`);
+  const pending = db.prepare(`SELECT COUNT(*) AS n FROM user_locations
+    WHERE visibility = 'public' AND approved = 0`);
   const del = db.prepare("DELETE FROM user_locations WHERE owner_id = ? AND location_id = ?");
 
   const toItem = r => ({
     ownerId: r.owner_id, locationId: r.location_id, name: r.name, cuisine: r.cuisine,
     priceLevel: r.price_level, lat: r.latitude, lng: r.longitude, address: r.address,
     neighbourhood: r.neighbourhood, signatureDish: r.signature_dish, visibility: r.visibility,
-    createdAt: r.created_at, hidden: r.hidden === 1
+    createdAt: r.created_at, approved: r.approved === 1
   });
 
   return {
@@ -64,53 +73,55 @@ function createSqliteStore(dbPath) {
     async put(item) { insert.run(item); },
     async listMine(ownerId) { return mine.all(ownerId).map(toItem); },
     async listOthers(ownerId) { return others.all(ownerId || "").map(toItem); },
+    async countPending() { return pending.get().n; },
     // The owner is part of the WHERE clause, so nobody can delete someone else's row
     async remove(ownerId, locationId) { return del.run(ownerId, locationId).changes > 0; }
   };
 }
 
 function createDynamoStore(table) {
-  let sdk, lib;
-  try {
-    sdk = require("@aws-sdk/client-dynamodb");
-    lib = require("@aws-sdk/lib-dynamodb");
-  } catch {
-    throw new Error("USER_STORE=dynamodb needs: npm install @aws-sdk/client-dynamodb @aws-sdk/lib-dynamodb");
+  // Loaded here so that local SQLite runs never load the SDK
+  const { DynamoDBClient } = require("@aws-sdk/client-dynamodb");
+  const { DynamoDBDocumentClient, PutCommand, QueryCommand, ScanCommand, DeleteCommand } =
+    require("@aws-sdk/lib-dynamodb");
+  const ddb = DynamoDBDocumentClient.from(new DynamoDBClient({}));
+
+  // Reads every page, oldest first (the same order as the SQLite adapter)
+  async function readAll(Command, input) {
+    const items = []; let key;
+    do {
+      const r = await ddb.send(new Command({ TableName: table, ...input, ExclusiveStartKey: key }));
+      items.push(...(r.Items || [])); key = r.LastEvaluatedKey;
+    } while (key);
+    return items.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   }
-  const { PutCommand, QueryCommand, ScanCommand, DeleteCommand } = lib;
-  const ddb = lib.DynamoDBDocumentClient.from(new sdk.DynamoDBClient({}));
 
   return {
     kind: `dynamodb (${table})`,
     async put(item) { await ddb.send(new PutCommand({ TableName: table, Item: item })); },
 
+    // Consistent read: the duplicate check and the per-owner limit must see a spot saved a moment ago
     async listMine(ownerId) {
-      const items = []; let key;
-      do {
-        const r = await ddb.send(new QueryCommand({
-          TableName: table,
-          KeyConditionExpression: "ownerId = :o",
-          ExpressionAttributeValues: { ":o": ownerId },
-          ExclusiveStartKey: key
-        }));
-        items.push(...(r.Items || [])); key = r.LastEvaluatedKey;
-      } while (key);
-      return items;
+      return readAll(QueryCommand, {
+        KeyConditionExpression: "ownerId = :o",
+        ExpressionAttributeValues: { ":o": ownerId },
+        ConsistentRead: true
+      });
     },
 
-    // A Scan is fine at class scale; add a GSI on visibility if the table grows
+    // shortcut: reads the whole table on every call, add an index on visibility past a few thousand rows
     async listOthers(ownerId) {
-      const items = []; let key;
-      do {
-        const r = await ddb.send(new ScanCommand({
-          TableName: table,
-          FilterExpression: "visibility = :p AND ownerId <> :o AND (attribute_not_exists(hidden) OR hidden = :f)",
-          ExpressionAttributeValues: { ":p": "public", ":o": ownerId || "", ":f": false },
-          ExclusiveStartKey: key
-        }));
-        items.push(...(r.Items || [])); key = r.LastEvaluatedKey;
-      } while (key);
-      return items;
+      return readAll(ScanCommand, {
+        FilterExpression: "visibility = :p AND ownerId <> :o AND approved = :t",
+        ExpressionAttributeValues: { ":p": "public", ":o": ownerId || "", ":t": true }
+      });
+    },
+
+    async countPending() {
+      return (await readAll(ScanCommand, {
+        FilterExpression: "visibility = :p AND (attribute_not_exists(approved) OR approved <> :t)",
+        ExpressionAttributeValues: { ":p": "public", ":t": true }
+      })).length;
     },
 
     async remove(ownerId, locationId) {
