@@ -27,6 +27,9 @@
       <h2>Your pin</h2>
       <p id="status" class="status" role="status" aria-live="polite">Click the map to drop a pin.</p>
       <p id="nearby" class="area-note" role="status" aria-live="polite"></p>
+      <button type="button" id="locate-btn" class="mark-btn locate-btn" aria-describedby="locate-note">Use my location</button>
+      <p id="locate-note" class="locate-note">Like a map click, this sends the pin&rsquo;s position to OpenStreetMap
+        services to look up the address and nearby businesses.</p>
       <h2 class="area-title">Search radius</h2>
       <fieldset class="radius">
         <legend class="sr-only">Measure the radius by</legend>
@@ -38,6 +41,18 @@
         <select id="radius-value"></select>
       </fieldset>
       <p id="radius-status" class="area-note" role="status" aria-live="polite">Drop a pin to see which spots are in range.</p>
+      <h2 class="area-title">Filters</h2>
+      <div class="filters">
+        <label for="filter-cuisine" class="radius-label">Cuisine</label>
+        <select id="filter-cuisine"><option value="">All cuisines</option></select>
+        <fieldset class="filter-price">
+          <legend>Price (none ticked shows all)</legend>
+          <label><input type="checkbox" name="filter-price" value="$"> $ Budget</label>
+          <label><input type="checkbox" name="filter-price" value="$$"> $$ Moderate</label>
+          <label><input type="checkbox" name="filter-price" value="$$$"> $$$ Upscale</label>
+        </fieldset>
+        <button type="button" id="filter-clear" class="mark-btn" disabled>Clear filters</button>
+      </div>
       <h2 class="area-title">Food spots</h2>
       <p id="spots-status" class="area-note" role="status" aria-live="polite">Loading spots&hellip;</p>
       <fieldset class="layer-toggles">

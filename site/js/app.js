@@ -264,7 +264,8 @@ function suggestionItem(s) {
   if (marker && map.hasLayer(marker)) {
     const btn = el("button", "mark-btn small", "Show");
     btn.type = "button";
-    onPress(btn, () => marker.openPopup());
+    // The radius or filters may have hidden the pin since this card was drawn
+    onPress(btn, () => { if (map.hasLayer(marker)) marker.openPopup(); });
     li.appendChild(btn);
   }
   return li;
@@ -879,6 +880,7 @@ async function createMySpot(fields, latlng) {
   mySpots.push(location);
   if (!GROUPS.mine.on) setLayer("mine", true); // make sure the new spot is visible
   const marker = addUserMarker(location, "mine");
+  if (!matchesFilters(location)) clearFilters();
   nearbyEl.textContent = `Saved: ${location.name} (${location.cuisine}).`;
   map.closePopup();
   updateSpotsStatus();
@@ -917,7 +919,95 @@ function setPin(latlng) {
 }
 
 // Clicks on the curated food-spot markers do not reach this handler, so they keep their own popups.
-map.on("click", e => setPin(e.latlng));
+map.on("click", e => {
+  locateSeq++; // a click is newer than any location request still waiting
+  setPin(e.latlng);
+});
+
+// ---------- F10: "Use my location" ----------
+// The button is never disabled while waiting: if the permission prompt is dismissed, some browsers
+// call neither callback, and the user must be able to try again.
+let locateSeq = 0; // ignore a position that arrives after a newer request or map click
+
+// A warning in the status line that a late address lookup must not overwrite
+function locateWarning(text) {
+  geocodeSeq++;
+  showStatus(`${text} Click the map to drop a pin instead.`, false);
+}
+
+function useMyLocation() {
+  const seq = ++locateSeq;
+  // Browsers only share location with https pages and localhost
+  if (!navigator.geolocation || !window.isSecureContext) {
+    locateWarning("Location is not available in this browser or on this connection.");
+    return;
+  }
+  geocodeSeq++;
+  showStatus("Finding your location…", true);
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      if (seq !== locateSeq) return;
+      const latlng = L.latLng(pos.coords.latitude, pos.coords.longitude);
+      if (!insideArea(latlng.lat, latlng.lng)) {
+        locateWarning("Your location is outside the map area.");
+        return;
+      }
+      map.setView(latlng, Math.max(map.getZoom(), 16), { animate: false });
+      setPin(latlng);
+    },
+    err => {
+      if (seq !== locateSeq) return;
+      console.warn("Geolocation failed:", err.message);
+      locateWarning(err.code === err.PERMISSION_DENIED
+        ? "Location access was denied. You can allow it in your browser's site settings."
+        : "Your location could not be found.");
+    },
+    { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+  );
+}
+
+document.getElementById("locate-btn").addEventListener("click", useMyLocation);
+
+// ---------- F9: filter by cuisine and price tier ----------
+// Filters apply to the results list and the map pins. They are not remembered between visits, so a
+// forgotten filter never hides spots.
+const cuisineFilter = document.getElementById("filter-cuisine");
+const priceFilters = [...document.querySelectorAll('input[name="filter-price"]')];
+const clearFiltersBtn = document.getElementById("filter-clear");
+
+for (const c of CUISINES) {
+  const opt = document.createElement("option");
+  opt.value = opt.textContent = c;
+  cuisineFilter.appendChild(opt);
+}
+
+function filtersActive() {
+  return cuisineFilter.value !== "" || priceFilters.some(b => b.checked);
+}
+
+// No cuisine chosen means any cuisine; no price ticked means any price
+function matchesFilters(spot) {
+  const prices = priceFilters.filter(b => b.checked).map(b => b.value);
+  return (!cuisineFilter.value || spot.cuisine === cuisineFilter.value) &&
+         (!prices.length || prices.includes(spot.priceLevel));
+}
+
+function applyFilters() {
+  clearFiltersBtn.disabled = !filtersActive();
+  refreshRadius();
+}
+
+function clearFilters() {
+  cuisineFilter.value = "";
+  priceFilters.forEach(b => { b.checked = false; });
+  applyFilters();
+}
+
+cuisineFilter.addEventListener("change", applyFilters);
+priceFilters.forEach(b => b.addEventListener("change", applyFilters));
+clearFiltersBtn.addEventListener("click", clearFilters);
+// Browsers may restore form values on reload or Back, so start the button in the matching state
+clearFiltersBtn.disabled = !filtersActive();
 
 // ---------- F3: search radius (walking time or distance) and F4: distance to every spot ----------
 // Walking distance is estimated as straight line x detour factor (streets are not straight lines).
@@ -1007,21 +1097,27 @@ function resultEntries(from) {
 }
 
 // Recompute distances, redraw the circle, update the panel line and the results list. Called when
-// the pin, the radius, the spots, the marks or the config change.
+// the pin, the radius, the filters, the spots, the marks or the config change.
 function refreshRadius() {
   const from = pin ? pin.getLatLng() : null;
-  const entries = resultEntries(from);
+  const all = resultEntries(from);
+  const entries = all.filter(e => matchesFilters(e.item)); // F9
+  const filtered = filtersActive();
+  hideMapPins(all.filter(e => !entries.includes(e)));
 
   if (!from) {
     // No pin yet: list everything alphabetically, without distances, and show every map pin
-    renderResults(entries.sort((a, b) => a.item.name.localeCompare(b.item.name)), false);
+    renderResults(entries.sort((a, b) => a.item.name.localeCompare(b.item.name)), false,
+      filtered && all.length ? "No spots match these filters." : "");
     updateMapPins(entries, [], null);
     return;
   }
 
   const limit = radiusWalkM();
   const inside = entries.filter(e => e.dist.walkM <= limit).sort((a, b) => a.dist.walkM - b.dist.walkM);
-  renderResults(inside, true);
+  renderResults(inside, true, filtered
+    ? "No matching spots in this radius. Try a bigger one or clear the filters."
+    : "No spots in this radius. Try a bigger one.");
   updateMapPins(entries, inside, nextRadiusWalkM());
 
   const circleM = limit / travel.detourFactor;
@@ -1036,16 +1132,28 @@ function refreshRadius() {
   }
 
   const label = radiusLabel(radiusMode, Number(radiusSelect.value));
+  const noun = filtered ? "matching spots" : "spots";
   if (!entries.length) {
-    radiusStatusEl.textContent = `Showing a ${label} around your pin.`;
+    radiusStatusEl.textContent = filtered && all.length
+      ? "No spots match these filters."
+      : `Showing a ${label} around your pin.`;
   } else if (!inside.length) {
     const nearest = entries.reduce((a, b) => (a.dist.walkM <= b.dist.walkM ? a : b));
-    radiusStatusEl.textContent = `No spots within a ${label}. The closest is ${nearest.item.name}, ` +
+    radiusStatusEl.textContent = `No ${noun} within a ${label}. The closest is ${nearest.item.name}, ` +
       `about ${formatMinutes(nearest.dist.walkMin)} (${formatDistance(nearest.dist.walkM)}) away.`;
   } else {
     const first = inside[0];
-    radiusStatusEl.textContent = `${inside.length} of ${entries.length} spots within a ${label}. ` +
+    radiusStatusEl.textContent = `${inside.length} of ${entries.length} ${noun} within a ${label}. ` +
       `Closest: ${first.item.name}, about ${formatMinutes(first.dist.walkMin)} (${formatDistance(first.dist.walkM)}).`;
+  }
+}
+
+// F9: take the pins of spots that fail the filters off the map
+function hideMapPins(entries) {
+  for (const e of entries) {
+    const { markers, layer } = groupOf(e.kind);
+    const marker = markers.get(e.item.id);
+    if (marker) layer.removeLayer(marker); // also closes its popup
   }
 }
 
@@ -1167,12 +1275,11 @@ function resultCard(entry, withDistance, rank) {
   return li;
 }
 
-function renderResults(entries, withDistance) {
+// emptyText is shown when there is nothing to list ("" shows nothing)
+function renderResults(entries, withDistance, emptyText) {
   resultsEl.textContent = "";
   if (!entries.length) {
-    if (withDistance) {
-      resultsEl.appendChild(el("li", "result-empty", "No spots in this radius. Try a bigger one."));
-    }
+    if (emptyText) resultsEl.appendChild(el("li", "result-empty", emptyText));
     return;
   }
   entries.forEach((e, i) => resultsEl.appendChild(resultCard(e, withDistance, withDistance ? i + 1 : 0)));
