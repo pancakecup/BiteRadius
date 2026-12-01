@@ -8,7 +8,8 @@
 // how a spot joins the creator's picks.
 // Same list as the cuisines table in server/data/biteradius.sql (the server checks against it)
 const CUISINES = ["Japanese", "Chinese", "Korean", "Thai", "Vietnamese", "Indian", "Italian", "Mexican",
-  "Middle Eastern", "Caribbean", "Greek", "Burgers", "Pizza", "Cafe/Bakery", "Vegetarian/Vegan", "Other"];
+  "Middle Eastern", "Caribbean", "Greek", "Burgers", "Pizza", "Cafe/Bakery", "Vegetarian/Vegan",
+  "Bar", "Sandwich", "Dessert", "Fish (Cooked)", "Fish (Raw)", "Other"];
 const PRICE_LEVELS = ["$", "$$", "$$$"];
 const LEGACY_MARKS_KEY = "biteradius.userMarks.v1"; // browser-only marks from before the server store
 

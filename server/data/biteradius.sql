@@ -13,6 +13,7 @@ INSERT OR IGNORE INTO cuisines (name) VALUES
     ('Japanese'), ('Chinese'), ('Korean'), ('Thai'), ('Vietnamese'),
     ('Indian'), ('Italian'), ('Mexican'), ('Middle Eastern'), ('Caribbean'),
     ('Greek'), ('Burgers'), ('Pizza'), ('Cafe/Bakery'), ('Vegetarian/Vegan'),
+    ('Bar'), ('Sandwich'), ('Dessert'), ('Fish (Cooked)'), ('Fish (Raw)'),
     ('Other');
 
 -- ---------- Main table: one row per food spot ----------
