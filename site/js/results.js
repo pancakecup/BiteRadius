@@ -183,6 +183,7 @@ function refreshRadius() {
   const filtered = filtersActive();
   hideMapPins(all.filter(e => !entries.includes(e)));
   shareBtn.disabled = !from;
+  document.getElementById("clear-pin-btn").disabled = !from;
   clearViewStatus(); // an old surprise pick or link no longer matches what is shown
 
   if (!from) {
@@ -190,6 +191,9 @@ function refreshRadius() {
     renderResults(entries.sort((a, b) => a.item.name.localeCompare(b.item.name)), false,
       filtered && all.length ? "No spots match these filters." : "");
     updateMapPins(entries, [], null);
+    if (radiusCircle) radiusCircle.remove(); // the pin was cleared
+    radiusCircle = null;
+    radiusStatusEl.textContent = "Drop a pin to see which spots are in range.";
     return;
   }
 

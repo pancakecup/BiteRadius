@@ -136,6 +136,22 @@ function setPin(latlng) {
   document.dispatchEvent(new CustomEvent("pinchange", { detail: latlng }));
 }
 
+function clearPin() {
+  if (!pin) return;
+  locateSeq++;       // a location request still waiting must not bring the pin back
+  geocodeSeq++;      // nor may a late address overwrite the status line
+  cancelLookup();
+  map.closePopup();  // the pin's card or add form, or a spot popup showing a distance from the pin
+  pin.remove();
+  pin = null;
+  pinGeo = null;
+  showStatus(DEFAULT_STATUS, false);
+  document.dispatchEvent(new CustomEvent("pinchange", { detail: null }));
+  document.getElementById("locate-btn").focus(); // the clear button is now disabled
+}
+
+document.getElementById("clear-pin-btn").addEventListener("click", clearPin);
+
 // Clicks on the curated food-spot markers do not reach this handler, so they keep their own popups.
 map.on("click", e => {
   locateSeq++; // a click is newer than any location request still waiting
