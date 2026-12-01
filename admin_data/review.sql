@@ -18,11 +18,11 @@ INSERT INTO locations
     (name, cuisine_id, latitude, longitude, address, neighbourhood,
      price_level, visited, visited_on, signature_dish, dish_image, rating, maps_url, notes, source)
 VALUES
-    ('Vilda''s',
-     (SELECT cuisine_id FROM cuisines WHERE name = TODO_CUISINE),
-     TODO_LATITUDE, TODO_LONGITUDE, TODO_ADDRESS, TODO_NEIGHBOURHOOD,
-     TODO_PRICE, 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
-     'https://www.google.com/maps/place/Vilda''s/data=!4m2!3m1!1s0x882b35ba67993397:0xbc9646e83059a6b4',
+    ("Vilda''s",
+     (SELECT cuisine_id FROM cuisines WHERE name = "Sandwich"),
+     TODO_LATITUDE, TODO_LONGITUDE, "209 Dovercourt Rd", TODO_NEIGHBOURHOOD,
+     "$", 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
+     "https://www.google.com/maps/place/Vilda's/data=!4m2!3m1!1s0x882b35ba67993397:0xbc9646e83059a6b4",
      NULL, 'curated');
 
 -- Forno Cultura
@@ -34,9 +34,9 @@ INSERT INTO locations
      price_level, visited, visited_on, signature_dish, dish_image, rating, maps_url, notes, source)
 VALUES
     ('Forno Cultura',
-     (SELECT cuisine_id FROM cuisines WHERE name = TODO_CUISINE),
-     TODO_LATITUDE, TODO_LONGITUDE, TODO_ADDRESS, TODO_NEIGHBOURHOOD,
-     TODO_PRICE, 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
+     (SELECT cuisine_id FROM cuisines WHERE name = "Cafe/Bakery"),
+     43.64418, -79.40072, '609 King Street Wes', 'King West',
+     "$", 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
      'https://www.google.com/maps/place/Forno+Cultura/data=!4m2!3m1!1s0x882b3532f9fc0035:0x84be14c5d58219ce',
      NULL, 'curated');
 
@@ -48,21 +48,9 @@ INSERT INTO locations
 VALUES
     ('Kafe Coffee Inc',
      (SELECT cuisine_id FROM cuisines WHERE name = 'Cafe/Bakery'),
-     TODO_LATITUDE, TODO_LONGITUDE, TODO_ADDRESS, TODO_NEIGHBOURHOOD,
-     TODO_PRICE, 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
+     TODO_LATITUDE, TODO_LONGITUDE, "1024 Queen St W", TODO_NEIGHBOURHOOD,
+     "$", 0, NULL, "Espresso Tonic", TODO_DISH_IMAGE, TODO_RATING,
      'https://www.google.com/maps/place/Kafe+Coffee+Inc/data=!4m2!3m1!1s0x882b3500120d9597:0x235a4ffd7f0d17c6',
-     NULL, 'curated');
-
--- Pueblo México
-INSERT INTO locations
-    (name, cuisine_id, latitude, longitude, address, neighbourhood,
-     price_level, visited, visited_on, signature_dish, dish_image, rating, maps_url, notes, source)
-VALUES
-    ('Pueblo México',
-     (SELECT cuisine_id FROM cuisines WHERE name = TODO_CUISINE),
-     TODO_LATITUDE, TODO_LONGITUDE, TODO_ADDRESS, TODO_NEIGHBOURHOOD,
-     TODO_PRICE, 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
-     'https://www.google.com/maps/place/Pueblo+M%C3%A9xico/data=!4m2!3m1!1s0x882b2f10e9651a51:0x3a794c2a1feeec44',
      NULL, 'curated');
 
 -- Sinaloa Factory Kensington
@@ -71,24 +59,10 @@ INSERT INTO locations
      price_level, visited, visited_on, signature_dish, dish_image, rating, maps_url, notes, source)
 VALUES
     ('Sinaloa Factory Kensington',
-     (SELECT cuisine_id FROM cuisines WHERE name = TODO_CUISINE),
-     TODO_LATITUDE, TODO_LONGITUDE, TODO_ADDRESS, TODO_NEIGHBOURHOOD,
-     TODO_PRICE, 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
+     (SELECT cuisine_id FROM cuisines WHERE name = "Mexican"),
+     TODO_LATITUDE, TODO_LONGITUDE, "181 Augusta Ave", "Kensington",
+     "$$", 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
      'https://www.google.com/maps/place/Sinaloa+Factory+Kensington/data=!4m2!3m1!1s0x882b351c3c7fcd89:0xda6f5ae86153d9c2',
-     NULL, 'curated');
-
--- Lychuu Baldwin
--- OpenStreetMap lists this as an interior decoration shop: check it is the right place.
--- Location from the cached OpenStreetMap results.
-INSERT INTO locations
-    (name, cuisine_id, latitude, longitude, address, neighbourhood,
-     price_level, visited, visited_on, signature_dish, dish_image, rating, maps_url, notes, source)
-VALUES
-    ('Lychuu Baldwin',
-     (SELECT cuisine_id FROM cuisines WHERE name = TODO_CUISINE),
-     43.65580, -79.39365, '41-43 Baldwin Street', 'Discovery District',
-     TODO_PRICE, 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
-     'https://www.google.com/maps/place/Lychuu+Baldwin/data=!4m2!3m1!1s0x882b358249493807:0x5a6c747af0b0e29a',
      NULL, 'curated');
 
 -- Venerica Meats Grill
@@ -97,22 +71,10 @@ INSERT INTO locations
      price_level, visited, visited_on, signature_dish, dish_image, rating, maps_url, notes, source)
 VALUES
     ('Venerica Meats Grill',
-     (SELECT cuisine_id FROM cuisines WHERE name = TODO_CUISINE),
-     TODO_LATITUDE, TODO_LONGITUDE, TODO_ADDRESS, TODO_NEIGHBOURHOOD,
-     TODO_PRICE, 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
+     (SELECT cuisine_id FROM cuisines WHERE name = "Mexican"),
+     TODO_LATITUDE, TODO_LONGITUDE, "558 College St", TODO_NEIGHBOURHOOD,
+     "$", 0, NULL, "Beef Steak Wrap", TODO_DISH_IMAGE, TODO_RATING,
      'https://www.google.com/maps/place/Venerica+Meats+Grill/data=!4m2!3m1!1s0x882b351fe5fd1cfd:0x5bdec345689afc53',
-     NULL, 'curated');
-
--- Venerica Meats
-INSERT INTO locations
-    (name, cuisine_id, latitude, longitude, address, neighbourhood,
-     price_level, visited, visited_on, signature_dish, dish_image, rating, maps_url, notes, source)
-VALUES
-    ('Venerica Meats',
-     (SELECT cuisine_id FROM cuisines WHERE name = TODO_CUISINE),
-     TODO_LATITUDE, TODO_LONGITUDE, TODO_ADDRESS, TODO_NEIGHBOURHOOD,
-     TODO_PRICE, 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
-     'https://www.google.com/maps/place/Venerica+Meats/data=!4m2!3m1!1s0x882b36982a81bf9d:0xd0a0fe7103704908',
      NULL, 'curated');
 
 -- Side Piece Pizza
@@ -123,97 +85,9 @@ INSERT INTO locations
 VALUES
     ('Side Piece Pizza',
      (SELECT cuisine_id FROM cuisines WHERE name = 'Pizza'),
-     TODO_LATITUDE, TODO_LONGITUDE, TODO_ADDRESS, TODO_NEIGHBOURHOOD,
-     TODO_PRICE, 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
+     TODO_LATITUDE, TODO_LONGITUDE, "146 Front St W", TODO_NEIGHBOURHOOD,
+     "$", 0, NULL, "Spicy Pineapple Soppressata", TODO_DISH_IMAGE, TODO_RATING,
      'https://www.google.com/maps/place/Side+Piece+Pizza/data=!4m2!3m1!1s0x882b3500715373c5:0xba44672cc3026a10',
-     NULL, 'curated');
-
--- Los Panchos Restaurant Toronto
-INSERT INTO locations
-    (name, cuisine_id, latitude, longitude, address, neighbourhood,
-     price_level, visited, visited_on, signature_dish, dish_image, rating, maps_url, notes, source)
-VALUES
-    ('Los Panchos Restaurant Toronto',
-     (SELECT cuisine_id FROM cuisines WHERE name = TODO_CUISINE),
-     TODO_LATITUDE, TODO_LONGITUDE, TODO_ADDRESS, TODO_NEIGHBOURHOOD,
-     TODO_PRICE, 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
-     'https://www.google.com/maps/place/Los+Panchos+Restaurant+Toronto/data=!4m2!3m1!1s0x882b31b4eb088d75:0x69ab4a6d995235c1',
-     NULL, 'curated');
-
--- Samara Kitchen
-INSERT INTO locations
-    (name, cuisine_id, latitude, longitude, address, neighbourhood,
-     price_level, visited, visited_on, signature_dish, dish_image, rating, maps_url, notes, source)
-VALUES
-    ('Samara Kitchen',
-     (SELECT cuisine_id FROM cuisines WHERE name = TODO_CUISINE),
-     TODO_LATITUDE, TODO_LONGITUDE, TODO_ADDRESS, TODO_NEIGHBOURHOOD,
-     TODO_PRICE, 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
-     'https://www.google.com/maps/place/Samara+Kitchen/data=!4m2!3m1!1s0x882b3f34208683b1:0xf64a30ce086d113c',
-     NULL, 'curated');
-
--- Chente's Taqueria
--- Cuisine 'Mexican' is a guess from the name.
-INSERT INTO locations
-    (name, cuisine_id, latitude, longitude, address, neighbourhood,
-     price_level, visited, visited_on, signature_dish, dish_image, rating, maps_url, notes, source)
-VALUES
-    ('Chente''s Taqueria',
-     (SELECT cuisine_id FROM cuisines WHERE name = 'Mexican'),
-     TODO_LATITUDE, TODO_LONGITUDE, TODO_ADDRESS, TODO_NEIGHBOURHOOD,
-     TODO_PRICE, 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
-     'https://www.google.com/maps/place/Chente''s+Taqueria/data=!4m2!3m1!1s0x882b31000cb32cb1:0x3effce0f0c9b7861',
-     NULL, 'curated');
-
--- CheeseOra Bakery
--- Cuisine 'Cafe/Bakery' is a guess from the name.
-INSERT INTO locations
-    (name, cuisine_id, latitude, longitude, address, neighbourhood,
-     price_level, visited, visited_on, signature_dish, dish_image, rating, maps_url, notes, source)
-VALUES
-    ('CheeseOra Bakery',
-     (SELECT cuisine_id FROM cuisines WHERE name = 'Cafe/Bakery'),
-     TODO_LATITUDE, TODO_LONGITUDE, TODO_ADDRESS, TODO_NEIGHBOURHOOD,
-     TODO_PRICE, 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
-     'https://www.google.com/maps/place/CheeseOra+Bakery/data=!4m2!3m1!1s0x882b330cede221ad:0xd8022dbd8bede8e',
-     NULL, 'curated');
-
--- Blooming Garden Dessert House
--- Cuisine 'Dessert' is a guess from the name.
-INSERT INTO locations
-    (name, cuisine_id, latitude, longitude, address, neighbourhood,
-     price_level, visited, visited_on, signature_dish, dish_image, rating, maps_url, notes, source)
-VALUES
-    ('Blooming Garden Dessert House',
-     (SELECT cuisine_id FROM cuisines WHERE name = 'Dessert'),
-     TODO_LATITUDE, TODO_LONGITUDE, TODO_ADDRESS, TODO_NEIGHBOURHOOD,
-     TODO_PRICE, 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
-     'https://www.google.com/maps/place/Blooming+Garden+Dessert+House/data=!4m2!3m1!1s0x882b410002c0903d:0x73896775660e22a4',
-     NULL, 'curated');
-
--- OFFSET BAR / Café
--- Cuisine 'Cafe/Bakery' is a guess from the name.
-INSERT INTO locations
-    (name, cuisine_id, latitude, longitude, address, neighbourhood,
-     price_level, visited, visited_on, signature_dish, dish_image, rating, maps_url, notes, source)
-VALUES
-    ('OFFSET BAR / Café',
-     (SELECT cuisine_id FROM cuisines WHERE name = 'Cafe/Bakery'),
-     TODO_LATITUDE, TODO_LONGITUDE, TODO_ADDRESS, TODO_NEIGHBOURHOOD,
-     TODO_PRICE, 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
-     'https://www.google.com/maps/place/OFFSET+BAR+%2F+Caf%C3%A9/data=!4m2!3m1!1s0x882b35e6f43bb4f7:0x47f35d72f3f09999',
-     NULL, 'curated');
-
--- La Única Restaurant
-INSERT INTO locations
-    (name, cuisine_id, latitude, longitude, address, neighbourhood,
-     price_level, visited, visited_on, signature_dish, dish_image, rating, maps_url, notes, source)
-VALUES
-    ('La Única Restaurant',
-     (SELECT cuisine_id FROM cuisines WHERE name = TODO_CUISINE),
-     TODO_LATITUDE, TODO_LONGITUDE, TODO_ADDRESS, TODO_NEIGHBOURHOOD,
-     TODO_PRICE, 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
-     'https://www.google.com/maps/place/La+%C3%9Anica+Restaurant/data=!4m2!3m1!1s0x882b310040d9acd5:0xc439c69609778bfe',
      NULL, 'curated');
 
 -- NOWWA COFFEE(Yonge st)
@@ -224,22 +98,9 @@ INSERT INTO locations
 VALUES
     ('NOWWA COFFEE(Yonge st)',
      (SELECT cuisine_id FROM cuisines WHERE name = 'Cafe/Bakery'),
-     TODO_LATITUDE, TODO_LONGITUDE, TODO_ADDRESS, TODO_NEIGHBOURHOOD,
-     TODO_PRICE, 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
+     TODO_LATITUDE, TODO_LONGITUDE, "667 Yonge St", TODO_NEIGHBOURHOOD,
+     "$", 0, NULL, "Signature Gold Americano Mega Jug", TODO_DISH_IMAGE, TODO_RATING,
      'https://www.google.com/maps/place/NOWWA+COFFEE(Yonge+st)/data=!4m2!3m1!1s0x882b35003be3a3d7:0xcb4da5e13fef3072',
-     NULL, 'curated');
-
--- Sombrero Express
--- Cuisine 'Mexican' is a guess from the name.
-INSERT INTO locations
-    (name, cuisine_id, latitude, longitude, address, neighbourhood,
-     price_level, visited, visited_on, signature_dish, dish_image, rating, maps_url, notes, source)
-VALUES
-    ('Sombrero Express',
-     (SELECT cuisine_id FROM cuisines WHERE name = 'Mexican'),
-     TODO_LATITUDE, TODO_LONGITUDE, TODO_ADDRESS, TODO_NEIGHBOURHOOD,
-     TODO_PRICE, 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
-     'https://www.google.com/maps/place/Sombrero+Express/data=!4m2!3m1!1s0x882b3f263f3644b5:0xde7c8f83c31f9474',
      NULL, 'curated');
 
 -- SAKU (sushi & taco)
@@ -253,60 +114,9 @@ INSERT INTO locations
 VALUES
     ('SAKU (sushi & taco)',
      (SELECT cuisine_id FROM cuisines WHERE name = 'Fish (Raw)'),
-     TODO_LATITUDE, TODO_LONGITUDE, TODO_ADDRESS, TODO_NEIGHBOURHOOD,
-     TODO_PRICE, 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
+     43.64807, -79.40030, "478 Queen Street West", "Alxandra Park",
+     "$$", 0, NULL, "Lobster Taco", TODO_DISH_IMAGE, TODO_RATING,
      'https://www.google.com/maps/place/SAKU+(sushi+%26+taco)/data=!4m2!3m1!1s0x882b34ddac4f423d:0x57459786f8351bdf',
-     NULL, 'curated');
-
--- Gigil Taqueria
--- Cuisine 'Mexican' is a guess from the name.
-INSERT INTO locations
-    (name, cuisine_id, latitude, longitude, address, neighbourhood,
-     price_level, visited, visited_on, signature_dish, dish_image, rating, maps_url, notes, source)
-VALUES
-    ('Gigil Taqueria',
-     (SELECT cuisine_id FROM cuisines WHERE name = 'Mexican'),
-     TODO_LATITUDE, TODO_LONGITUDE, TODO_ADDRESS, TODO_NEIGHBOURHOOD,
-     TODO_PRICE, 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
-     'https://www.google.com/maps/place/Gigil+Taqueria/data=!4m2!3m1!1s0x882b3765f4fd3899:0xe6271e4ed1a27587',
-     NULL, 'curated');
-
--- 100 Dundas St W
--- Saved in Google Maps as the address "100 Dundas St W": enter the business name.
--- Location from the cached OpenStreetMap results.
-INSERT INTO locations
-    (name, cuisine_id, latitude, longitude, address, neighbourhood,
-     price_level, visited, visited_on, signature_dish, dish_image, rating, maps_url, notes, source)
-VALUES
-    (TODO_NAME,
-     (SELECT cuisine_id FROM cuisines WHERE name = TODO_CUISINE),
-     43.65580, -79.38395, '100 Dundas Street West', 'Downtown',
-     TODO_PRICE, 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
-     'https://www.google.com/maps/place/100+Dundas+St+W/data=!4m2!3m1!1s0x882b34cbbab77539:0x64718089a298ec65',
-     NULL, 'curated');
-
--- PRI'S SMOKE BBQ
-INSERT INTO locations
-    (name, cuisine_id, latitude, longitude, address, neighbourhood,
-     price_level, visited, visited_on, signature_dish, dish_image, rating, maps_url, notes, source)
-VALUES
-    ('PRI''S SMOKE BBQ',
-     (SELECT cuisine_id FROM cuisines WHERE name = TODO_CUISINE),
-     TODO_LATITUDE, TODO_LONGITUDE, TODO_ADDRESS, TODO_NEIGHBOURHOOD,
-     TODO_PRICE, 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
-     'https://www.google.com/maps/place/PRI''S+SMOKE+BBQ/data=!4m2!3m1!1s0x89d4cbcbeacfd133:0xde86fa4c72811d5e',
-     NULL, 'curated');
-
--- The Nutrition Bar...protein shakes, smoothies, Juices
-INSERT INTO locations
-    (name, cuisine_id, latitude, longitude, address, neighbourhood,
-     price_level, visited, visited_on, signature_dish, dish_image, rating, maps_url, notes, source)
-VALUES
-    ('The Nutrition Bar...protein shakes, smoothies, Juices',
-     (SELECT cuisine_id FROM cuisines WHERE name = TODO_CUISINE),
-     TODO_LATITUDE, TODO_LONGITUDE, TODO_ADDRESS, TODO_NEIGHBOURHOOD,
-     TODO_PRICE, 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
-     'https://www.google.com/maps/place/The+Nutrition+Bar...protein+shakes,+smoothies,+Juices/data=!4m2!3m1!1s0x882b34b210ca4b3d:0x4161da17a1c4e430',
      NULL, 'curated');
 
 -- CMT8
@@ -315,48 +125,12 @@ INSERT INTO locations
      price_level, visited, visited_on, signature_dish, dish_image, rating, maps_url, notes, source)
 VALUES
     ('CMT8',
-     (SELECT cuisine_id FROM cuisines WHERE name = TODO_CUISINE),
-     TODO_LATITUDE, TODO_LONGITUDE, TODO_ADDRESS, TODO_NEIGHBOURHOOD,
-     TODO_PRICE, 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
+     (SELECT cuisine_id FROM cuisines WHERE name = "Vietnamese"),
+     TODO_LATITUDE, TODO_LONGITUDE, "81 Huron St", TODO_NEIGHBOURHOOD,
+     "$", 0, NULL, "Cold Cut Banh Mi", TODO_DISH_IMAGE, TODO_RATING,
      'https://www.google.com/maps/place/CMT8/data=!4m2!3m1!1s0x882b3540ceeff7fd:0x142b52be9740c80b',
      NULL, 'curated');
 
--- Mexican Food Truck "El Ilegal"
--- Cuisine 'Mexican' is a guess from the name.
-INSERT INTO locations
-    (name, cuisine_id, latitude, longitude, address, neighbourhood,
-     price_level, visited, visited_on, signature_dish, dish_image, rating, maps_url, notes, source)
-VALUES
-    ('Mexican Food Truck "El Ilegal"',
-     (SELECT cuisine_id FROM cuisines WHERE name = 'Mexican'),
-     TODO_LATITUDE, TODO_LONGITUDE, TODO_ADDRESS, TODO_NEIGHBOURHOOD,
-     TODO_PRICE, 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
-     'https://www.google.com/maps/place/Mexican+Food+Truck+%22El+Ilegal%22/data=!4m2!3m1!1s0x882b31007c549bcf:0x3a57a601f7e6b779',
-     NULL, 'curated');
-
--- Bunmi
-INSERT INTO locations
-    (name, cuisine_id, latitude, longitude, address, neighbourhood,
-     price_level, visited, visited_on, signature_dish, dish_image, rating, maps_url, notes, source)
-VALUES
-    ('Bunmi',
-     (SELECT cuisine_id FROM cuisines WHERE name = TODO_CUISINE),
-     TODO_LATITUDE, TODO_LONGITUDE, TODO_ADDRESS, TODO_NEIGHBOURHOOD,
-     TODO_PRICE, 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
-     'https://www.google.com/maps/place/Bunmi/data=!4m2!3m1!1s0x882b372facf21245:0x9614a9961e1c5950',
-     NULL, 'curated');
-
--- Habanero
-INSERT INTO locations
-    (name, cuisine_id, latitude, longitude, address, neighbourhood,
-     price_level, visited, visited_on, signature_dish, dish_image, rating, maps_url, notes, source)
-VALUES
-    ('Habanero',
-     (SELECT cuisine_id FROM cuisines WHERE name = TODO_CUISINE),
-     TODO_LATITUDE, TODO_LONGITUDE, TODO_ADDRESS, TODO_NEIGHBOURHOOD,
-     TODO_PRICE, 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
-     'https://www.google.com/maps/place/Habanero/data=!4m2!3m1!1s0x882b4940bd5d1751:0xa273188ce456b88c',
-     NULL, 'curated');
 
 -- Chester Fried Chicken Express
 INSERT INTO locations
@@ -364,9 +138,9 @@ INSERT INTO locations
      price_level, visited, visited_on, signature_dish, dish_image, rating, maps_url, notes, source)
 VALUES
     ('Chester Fried Chicken Express',
-     (SELECT cuisine_id FROM cuisines WHERE name = TODO_CUISINE),
-     TODO_LATITUDE, TODO_LONGITUDE, TODO_ADDRESS, TODO_NEIGHBOURHOOD,
-     TODO_PRICE, 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
+     (SELECT cuisine_id FROM cuisines WHERE name = "Other"),
+     TODO_LATITUDE, TODO_LONGITUDE, "23 Howard St", TODO_NEIGHBOURHOOD,
+     "$", 0, NULL, "Lunch Combo", TODO_DISH_IMAGE, TODO_RATING,
      'https://www.google.com/maps/place/Chester+Fried+Chicken+Express/data=!4m2!3m1!1s0x89d4cb53e6e4e2b9:0xf8259ce351fd07a7',
      NULL, 'curated');
 
@@ -375,11 +149,11 @@ INSERT INTO locations
     (name, cuisine_id, latitude, longitude, address, neighbourhood,
      price_level, visited, visited_on, signature_dish, dish_image, rating, maps_url, notes, source)
 VALUES
-    ('Kingyo Fisherman''s Market',
-     (SELECT cuisine_id FROM cuisines WHERE name = TODO_CUISINE),
-     TODO_LATITUDE, TODO_LONGITUDE, TODO_ADDRESS, TODO_NEIGHBOURHOOD,
-     TODO_PRICE, 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
-     'https://www.google.com/maps/place/Kingyo+Fisherman''s+Market/data=!4m2!3m1!1s0x89d4cb4543751fc5:0x7182f34ffc4273ea',
+    ("Kingyo Fisherman's Market",
+     (SELECT cuisine_id FROM cuisines WHERE name = "Japanese"),
+     TODO_LATITUDE, TODO_LONGITUDE, "51B Winchester St", TODO_NEIGHBOURHOOD,
+     "$$", 0, NULL, "Salmon Lover Don", TODO_DISH_IMAGE, TODO_RATING,
+     "https://www.google.com/maps/place/Kingyo+Fisherman's+Market/data=!4m2!3m1!1s0x89d4cb4543751fc5:0x7182f34ffc4273ea",
      NULL, 'curated');
 
 -- Imanishi Japanese Kitchen
@@ -390,8 +164,8 @@ INSERT INTO locations
 VALUES
     ('Imanishi Japanese Kitchen',
      (SELECT cuisine_id FROM cuisines WHERE name = 'Japanese'),
-     TODO_LATITUDE, TODO_LONGITUDE, TODO_ADDRESS, TODO_NEIGHBOURHOOD,
-     TODO_PRICE, 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
+     TODO_LATITUDE, TODO_LONGITUDE, "1330 Dundas St W", TODO_NEIGHBOURHOOD,
+     "$$", 0, NULL, "Beef Tataki", TODO_DISH_IMAGE, TODO_RATING,
      'https://www.google.com/maps/place/Imanishi+Japanese+Kitchen/data=!4m2!3m1!1s0x882b3456144ca611:0x67866430ec0a9851',
      NULL, 'curated');
 
@@ -406,8 +180,8 @@ INSERT INTO locations
 VALUES
     ('BIGBELLY - GREEK STREET FOOD',
      (SELECT cuisine_id FROM cuisines WHERE name = 'Greek'),
-     TODO_LATITUDE, TODO_LONGITUDE, TODO_ADDRESS, TODO_NEIGHBOURHOOD,
-     TODO_PRICE, 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
+     43.65497, -79.38677, '187 Dundas Street West', 'Downtown',
+     "$", 0, NULL, "Calamari Wrap", TODO_DISH_IMAGE, TODO_RATING,
      'https://www.google.com/maps/place/BIGBELLY+-+GREEK+STREET+FOOD/data=!4m2!3m1!1s0x882b35cf616d2289:0x695e60b789cf289c',
      NULL, 'curated');
 
@@ -420,34 +194,9 @@ INSERT INTO locations
 VALUES
     ('Great Lakes Brewery',
      (SELECT cuisine_id FROM cuisines WHERE name = 'Bar'),
-     TODO_LATITUDE, TODO_LONGITUDE, TODO_ADDRESS, TODO_NEIGHBOURHOOD,
-     TODO_PRICE, 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
+     43.6449, -79.3692, '11 Lower Jarvis Street', TODO_NEIGHBOURHOOD,
+     "$$", 0, NULL, "Detroit Style Margherita Pizza", TODO_DISH_IMAGE, TODO_RATING,
      'https://www.google.com/maps/place/Great+Lakes+Brewery/data=!4m2!3m1!1s0x882b362fe24b1c37:0x4702ac8020de12de',
-     NULL, 'curated');
-
--- Good Gang Ice Cream
--- Cuisine 'Dessert' is a guess from the name.
-INSERT INTO locations
-    (name, cuisine_id, latitude, longitude, address, neighbourhood,
-     price_level, visited, visited_on, signature_dish, dish_image, rating, maps_url, notes, source)
-VALUES
-    ('Good Gang Ice Cream',
-     (SELECT cuisine_id FROM cuisines WHERE name = 'Dessert'),
-     TODO_LATITUDE, TODO_LONGITUDE, TODO_ADDRESS, TODO_NEIGHBOURHOOD,
-     TODO_PRICE, 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
-     'https://www.google.com/maps/place/Good+Gang+Ice+Cream/data=!4m2!3m1!1s0x882b3576fc4b6a6d:0x16d3ac8ace45c98a',
-     NULL, 'curated');
-
--- Del Alba Christie Pits
-INSERT INTO locations
-    (name, cuisine_id, latitude, longitude, address, neighbourhood,
-     price_level, visited, visited_on, signature_dish, dish_image, rating, maps_url, notes, source)
-VALUES
-    ('Del Alba Christie Pits',
-     (SELECT cuisine_id FROM cuisines WHERE name = TODO_CUISINE),
-     TODO_LATITUDE, TODO_LONGITUDE, TODO_ADDRESS, TODO_NEIGHBOURHOOD,
-     TODO_PRICE, 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
-     'https://www.google.com/maps/place/Del+Alba+Christie+Pits/data=!4m2!3m1!1s0x882b35003034ae4d:0x2876f895be25433b',
      NULL, 'curated');
 
 -- Illstyl3 Sammies
@@ -458,34 +207,9 @@ INSERT INTO locations
 VALUES
     ('Illstyl3 Sammies',
      (SELECT cuisine_id FROM cuisines WHERE name = 'Sandwich'),
-     TODO_LATITUDE, TODO_LONGITUDE, TODO_ADDRESS, TODO_NEIGHBOURHOOD,
-     TODO_PRICE, 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
+     TODO_LATITUDE, TODO_LONGITUDE, "300 Richmond St W", TODO_NEIGHBOURHOOD,
+     "$", 0, NULL, "Cheesesteak Hoagie", TODO_DISH_IMAGE, TODO_RATING,
      'https://www.google.com/maps/place/Illstyl3+Sammies/data=!4m2!3m1!1s0x882b34d00a648bb1:0x2f730ad777701e87',
-     NULL, 'curated');
-
--- Istanbul Doner House
--- Cuisine 'Middle Eastern' is a guess from the name.
-INSERT INTO locations
-    (name, cuisine_id, latitude, longitude, address, neighbourhood,
-     price_level, visited, visited_on, signature_dish, dish_image, rating, maps_url, notes, source)
-VALUES
-    ('Istanbul Doner House',
-     (SELECT cuisine_id FROM cuisines WHERE name = 'Middle Eastern'),
-     TODO_LATITUDE, TODO_LONGITUDE, TODO_ADDRESS, TODO_NEIGHBOURHOOD,
-     TODO_PRICE, 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
-     'https://www.google.com/maps/place/Istanbul+Doner+House/data=!4m2!3m1!1s0x882b41ee3c92dda5:0x60d4b61b424ee8e6',
-     NULL, 'curated');
-
--- Island Grill Take out & Catering
-INSERT INTO locations
-    (name, cuisine_id, latitude, longitude, address, neighbourhood,
-     price_level, visited, visited_on, signature_dish, dish_image, rating, maps_url, notes, source)
-VALUES
-    ('Island Grill Take out & Catering',
-     (SELECT cuisine_id FROM cuisines WHERE name = TODO_CUISINE),
-     TODO_LATITUDE, TODO_LONGITUDE, TODO_ADDRESS, TODO_NEIGHBOURHOOD,
-     TODO_PRICE, 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
-     'https://www.google.com/maps/place/Island+Grill+Take+out+%26+Catering/data=!4m2!3m1!1s0x882b3f2bcdd1cb2d:0xebe5f7c4d97d77eb',
      NULL, 'curated');
 
 -- KACHI
@@ -494,47 +218,10 @@ INSERT INTO locations
      price_level, visited, visited_on, signature_dish, dish_image, rating, maps_url, notes, source)
 VALUES
     ('KACHI',
-     (SELECT cuisine_id FROM cuisines WHERE name = TODO_CUISINE),
-     TODO_LATITUDE, TODO_LONGITUDE, TODO_ADDRESS, TODO_NEIGHBOURHOOD,
-     TODO_PRICE, 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
+     (SELECT cuisine_id FROM cuisines WHERE name = "Korean"),
+     TODO_LATITUDE, TODO_LONGITUDE, "414 Dundas St W", TODO_NEIGHBOURHOOD,
+     "$$", 0, NULL, "Kimchi Jjigae", TODO_DISH_IMAGE, TODO_RATING,
      'https://www.google.com/maps/place/KACHI/data=!4m2!3m1!1s0x882b34c448b94155:0xa3cbf2656885be66',
-     NULL, 'curated');
-
--- Back Road Coffee Roasters
--- Cuisine 'Cafe/Bakery' is a guess from the name.
-INSERT INTO locations
-    (name, cuisine_id, latitude, longitude, address, neighbourhood,
-     price_level, visited, visited_on, signature_dish, dish_image, rating, maps_url, notes, source)
-VALUES
-    ('Back Road Coffee Roasters',
-     (SELECT cuisine_id FROM cuisines WHERE name = 'Cafe/Bakery'),
-     TODO_LATITUDE, TODO_LONGITUDE, TODO_ADDRESS, TODO_NEIGHBOURHOOD,
-     TODO_PRICE, 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
-     'https://www.google.com/maps/place/Back+Road+Coffee+Roasters/data=!4m2!3m1!1s0x882b4723a6791a6f:0x44f2133c977e905d',
-     NULL, 'curated');
-
--- Mars Diner
-INSERT INTO locations
-    (name, cuisine_id, latitude, longitude, address, neighbourhood,
-     price_level, visited, visited_on, signature_dish, dish_image, rating, maps_url, notes, source)
-VALUES
-    ('Mars Diner',
-     (SELECT cuisine_id FROM cuisines WHERE name = TODO_CUISINE),
-     TODO_LATITUDE, TODO_LONGITUDE, TODO_ADDRESS, TODO_NEIGHBOURHOOD,
-     TODO_PRICE, 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
-     'https://www.google.com/maps/place/Mars+Diner/data=!4m2!3m1!1s0x882b33231380efd9:0x6b4f4d1ad3da740b',
-     NULL, 'curated');
-
--- Sammi 森記
-INSERT INTO locations
-    (name, cuisine_id, latitude, longitude, address, neighbourhood,
-     price_level, visited, visited_on, signature_dish, dish_image, rating, maps_url, notes, source)
-VALUES
-    ('Sammi 森記',
-     (SELECT cuisine_id FROM cuisines WHERE name = TODO_CUISINE),
-     TODO_LATITUDE, TODO_LONGITUDE, TODO_ADDRESS, TODO_NEIGHBOURHOOD,
-     TODO_PRICE, 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
-     'https://www.google.com/maps/place/Sammi+%E6%A3%AE%E8%A8%98/data=!4m2!3m1!1s0x89d4cd7714c57a47:0x17117b0645f6995d',
      NULL, 'curated');
 
 -- Fresca Pizza and Pasta
@@ -545,8 +232,8 @@ INSERT INTO locations
 VALUES
     ('Fresca Pizza and Pasta',
      (SELECT cuisine_id FROM cuisines WHERE name = 'Pizza'),
-     TODO_LATITUDE, TODO_LONGITUDE, TODO_ADDRESS, TODO_NEIGHBOURHOOD,
-     TODO_PRICE, 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
+     TODO_LATITUDE, TODO_LONGITUDE, "302 College St", TODO_NEIGHBOURHOOD,
+     "$", 0, NULL, "House Garlic Oil", TODO_DISH_IMAGE, TODO_RATING,
      'https://www.google.com/maps/place/Fresca+Pizza+and+Pasta/data=!4m2!3m1!1s0x882b34c1c936eb4d:0x7b7ce3dd6b266766',
      NULL, 'curated');
 
@@ -558,21 +245,9 @@ INSERT INTO locations
 VALUES
     ('Blooms Cafe',
      (SELECT cuisine_id FROM cuisines WHERE name = 'Cafe/Bakery'),
-     TODO_LATITUDE, TODO_LONGITUDE, TODO_ADDRESS, TODO_NEIGHBOURHOOD,
-     TODO_PRICE, 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
+     TODO_LATITUDE, TODO_LONGITUDE, "596 Yonge St", TODO_NEIGHBOURHOOD,
+     "$", 0, NULL, "Matcha/Sakura Mixed Cone", TODO_DISH_IMAGE, TODO_RATING,
      'https://www.google.com/maps/place/Blooms+Cafe/data=!4m2!3m1!1s0x882b350009f1f043:0x47f7ac84fd6a8a81',
-     NULL, 'curated');
-
--- Mad Bird Hot Chicken
-INSERT INTO locations
-    (name, cuisine_id, latitude, longitude, address, neighbourhood,
-     price_level, visited, visited_on, signature_dish, dish_image, rating, maps_url, notes, source)
-VALUES
-    ('Mad Bird Hot Chicken',
-     (SELECT cuisine_id FROM cuisines WHERE name = TODO_CUISINE),
-     TODO_LATITUDE, TODO_LONGITUDE, TODO_ADDRESS, TODO_NEIGHBOURHOOD,
-     TODO_PRICE, 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
-     'https://www.google.com/maps/place/Mad+Bird+Hot+Chicken/data=!4m2!3m1!1s0x882b41d6fbb71857:0x70d22620051fe1cf',
      NULL, 'curated');
 
 -- And Banh Mi
@@ -583,8 +258,8 @@ INSERT INTO locations
 VALUES
     ('And Banh Mi',
      (SELECT cuisine_id FROM cuisines WHERE name = 'Vietnamese'),
-     TODO_LATITUDE, TODO_LONGITUDE, TODO_ADDRESS, TODO_NEIGHBOURHOOD,
-     TODO_PRICE, 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
+     TODO_LATITUDE, TODO_LONGITUDE, "13 Elm St", TODO_NEIGHBOURHOOD,
+     "$", 0, NULL, "BBQ Pork Banh Mi", TODO_DISH_IMAGE, TODO_RATING,
      'https://www.google.com/maps/place/And+Banh+Mi/data=!4m2!3m1!1s0x882b354ac9d79f2f:0x4b8f180729d5f179',
      NULL, 'curated');
 
@@ -598,7 +273,7 @@ VALUES
     ('Saku Edward Toronto',
      (SELECT cuisine_id FROM cuisines WHERE name = TODO_CUISINE),
      43.65692, -79.38229, '22 Edward Street', 'Downtown',
-     TODO_PRICE, 0, NULL, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
+     "$$", 0, NULL, "Tokujyo Rosu Katsu", TODO_DISH_IMAGE, TODO_RATING,
      'https://www.google.com/maps/place/Saku+Edward+Toronto/data=!4m2!3m1!1s0x882b359ed0491ed1:0x344d01bb64841cd7',
      NULL, 'curated');
 
