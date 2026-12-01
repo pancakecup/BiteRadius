@@ -60,6 +60,12 @@ are lost on every deploy and can differ between the two tasks. The DynamoDB opti
 (`USER_STORE=dynamodb`) is untested and still needs its packages, table and task role. See
 `handoffs/BiteRadius_UserLocations_Handoff.md`.
 
+## Favourites, Surprise me and links
+
+Star a spot from its card or popup, and tick **Favourites only** to list just those. Favourites are
+kept in this browser. **Surprise me** opens a random spot from the current list. **Copy link to this
+view** shares the pin, radius, cuisine and price filters; the link contains the pin's position.
+
 ## Deploy to AWS
 
 You need: an AWS account with admin-level access for the one-time setup, AWS CLI v2, `jq`, Docker,

@@ -39,3 +39,17 @@ There is no test suite, linter, or frontend build step.
 - Dish photos: the `dish_image` column holds paths like `images/dishes/<name>.jpg` relative to `site/`.
 
 `.dockerignore` excludes `*.md` and `server/data/*.db` (plus `-wal`/`-shm`), so docs and local DBs, including `user-locations.db`, never reach the image. When adding a server file, add it to the runtime `COPY` line in the `Dockerfile`.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live in GitHub Issues (`pancakecup/BiteRadius`), managed with the `gh` CLI; external PRs are not a triage surface. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.

@@ -92,6 +92,8 @@ body {
 .filter-price label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
 .filter-price input { accent-color: var(--tomato); }
 .filters .mark-btn:disabled { cursor: default; }
+.filter-fav { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; cursor: pointer; }
+.filter-fav input { accent-color: var(--tomato); }
 
 /* F10: use my location */
 .locate-btn { margin-top: 10px; }
@@ -341,6 +343,14 @@ body {
 .suggest-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .mark-btn.small { padding: 2px 8px; font-size: 0.8rem; }
 .mark-btn:disabled { opacity: 0.6; cursor: progress; }
+
+/* Favourite star button, "Surprise me" and the shareable link */
+.fav-btn[aria-pressed="true"] { background: var(--saffron); }
+.spot-popup .fav-btn, .lookup-card .fav-btn { margin-bottom: 6px; }
+.view-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.view-actions .mark-btn:disabled { cursor: default; }
+.share-url { width: 100%; margin-top: 4px; padding: 6px 8px; font: 0.85rem var(--font-body); }
+.share-url[hidden] { display: none; }
 
 /* Add-spot form: name chips and the share checkbox */
 .name-offers { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 4px; }

@@ -51,6 +51,7 @@
           <label><input type="checkbox" name="filter-price" value="$$"> $$ Moderate</label>
           <label><input type="checkbox" name="filter-price" value="$$$"> $$$ Upscale</label>
         </fieldset>
+        <label class="filter-fav"><input type="checkbox" id="filter-fav"> &#9733; Favourites only</label>
         <button type="button" id="filter-clear" class="mark-btn" disabled>Clear filters</button>
       </div>
       <h2 class="area-title">Food spots</h2>
@@ -72,6 +73,14 @@
       </ul>
       <p class="area-note">To add a spot, drop a pin on it and choose <strong>Add a spot here</strong>.
         Shared spots show their name and place to other users, never who added them.</p>
+      <div class="view-actions">
+        <button type="button" id="surprise-btn" class="mark-btn primary" disabled>Surprise me</button>
+        <button type="button" id="share-btn" class="mark-btn" disabled aria-describedby="share-note">Copy link to this view</button>
+      </div>
+      <p id="share-note" class="locate-note">The link includes your pin&rsquo;s position, radius, cuisine and price
+        filters. Favourites stay in this browser.</p>
+      <p id="view-status" class="area-note" role="status" aria-live="polite"></p>
+      <input type="text" id="share-url" class="share-url" aria-label="Link to this view" readonly hidden>
       <ol id="results" class="results" aria-label="Food spots, closest first"></ol>
       <h2 class="area-title">Map area</h2>
       <p class="area-note">Dufferin St (west), Bloor St (north), Bayview Ave (east) and the waterfront (south).</p>

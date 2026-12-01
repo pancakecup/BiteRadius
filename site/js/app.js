@@ -622,6 +622,7 @@ function userSpotCard(spot, kind) {
   const box = el("div", "lookup-card mark-card");
   box.appendChild(sourceTag(kind));
   box.appendChild(el("h3", "spot-name", spot.name));
+  box.appendChild(favButton(spot));
   box.appendChild(el("p", "spot-meta", [spot.cuisine, spot.priceLevel].filter(Boolean).join(" \u00B7 ")));
   if (spot.signatureDish) {
     const dish = el("p", "spot-dish");
@@ -968,7 +969,47 @@ function useMyLocation() {
 
 document.getElementById("locate-btn").addEventListener("click", useMyLocation);
 
-// ---------- F9: filter by cuisine and price tier ----------
+// ---------- Favourites: starred spots, remembered in this browser only (localStorage) ----------
+const FAVOURITES_KEY = "biteradius.favourites.v1";
+const favOnly = document.getElementById("filter-fav");
+let favourites = new Set();
+try {
+  const saved = JSON.parse(localStorage.getItem(FAVOURITES_KEY) || "[]");
+  if (Array.isArray(saved)) favourites = new Set(saved);
+} catch { /* storage blocked or bad data: start empty */ }
+
+// User spots have a permanent string id. The creator's numeric ids can change when the database is
+// rebuilt from the SQL file, so those are keyed by what the table keeps unique: name and position.
+function favKey(spot) {
+  return typeof spot.id === "string" ? `u:${spot.id}` : `c:${spot.name}|${spot.lat}|${spot.lng}`;
+}
+
+function paintFavButton(btn, on) {
+  btn.textContent = on ? "★ Favourite" : "☆ Add favourite";
+  btn.setAttribute("aria-pressed", String(on));
+}
+
+function favButton(spot) {
+  const key = favKey(spot);
+  const btn = el("button", "mark-btn small fav-btn");
+  btn.type = "button";
+  btn.dataset.fav = key;
+  paintFavButton(btn, favourites.has(key));
+  onPress(btn, () => toggleFavourite(key));
+  return btn;
+}
+
+function toggleFavourite(key) {
+  if (!favourites.delete(key)) favourites.add(key);
+  try { localStorage.setItem(FAVOURITES_KEY, JSON.stringify([...favourites])); } catch { /* storage blocked */ }
+  // The same spot can have a button in its result card and in its open popup
+  for (const b of document.querySelectorAll(".fav-btn")) {
+    if (b.dataset.fav === key) paintFavButton(b, favourites.has(key));
+  }
+  if (favOnly.checked) refreshRadius();
+}
+
+// ---------- F9: filter by cuisine and price tier (and favourites) ----------
 // Filters apply to the results list and the map pins. They are not remembered between visits, so a
 // forgotten filter never hides spots.
 const cuisineFilter = document.getElementById("filter-cuisine");
@@ -982,14 +1023,15 @@ for (const c of CUISINES) {
 }
 
 function filtersActive() {
-  return cuisineFilter.value !== "" || priceFilters.some(b => b.checked);
+  return cuisineFilter.value !== "" || priceFilters.some(b => b.checked) || favOnly.checked;
 }
 
 // No cuisine chosen means any cuisine; no price ticked means any price
 function matchesFilters(spot) {
   const prices = priceFilters.filter(b => b.checked).map(b => b.value);
   return (!cuisineFilter.value || spot.cuisine === cuisineFilter.value) &&
-         (!prices.length || prices.includes(spot.priceLevel));
+         (!prices.length || prices.includes(spot.priceLevel)) &&
+         (!favOnly.checked || favourites.has(favKey(spot)));
 }
 
 function applyFilters() {
@@ -1000,11 +1042,13 @@ function applyFilters() {
 function clearFilters() {
   cuisineFilter.value = "";
   priceFilters.forEach(b => { b.checked = false; });
+  favOnly.checked = false;
   applyFilters();
 }
 
 cuisineFilter.addEventListener("change", applyFilters);
 priceFilters.forEach(b => b.addEventListener("change", applyFilters));
+favOnly.addEventListener("change", applyFilters);
 clearFiltersBtn.addEventListener("click", clearFilters);
 // Browsers may restore form values on reload or Back, so start the button in the matching state
 clearFiltersBtn.disabled = !filtersActive();
@@ -1104,6 +1148,8 @@ function refreshRadius() {
   const entries = all.filter(e => matchesFilters(e.item)); // F9
   const filtered = filtersActive();
   hideMapPins(all.filter(e => !entries.includes(e)));
+  shareBtn.disabled = !from;
+  clearViewStatus(); // an old surprise pick or link no longer matches what is shown
 
   if (!from) {
     // No pin yet: list everything alphabetically, without distances, and show every map pin
@@ -1264,6 +1310,7 @@ function resultCard(entry, withDistance, rank) {
   show.type = "button";
   show.addEventListener("click", () => showOnMap(entry));
   actions.appendChild(show);
+  actions.appendChild(favButton(s));
   if (!isUserKind(entry.kind) && typeof s.mapsUrl === "string" && s.mapsUrl.startsWith("https://")) {
     const a = el("a", "spot-link", "Google Maps");
     a.href = s.mapsUrl; a.target = "_blank"; a.rel = "noopener noreferrer";
@@ -1277,6 +1324,8 @@ function resultCard(entry, withDistance, rank) {
 
 // emptyText is shown when there is nothing to list ("" shows nothing)
 function renderResults(entries, withDistance, emptyText) {
+  listed = entries;
+  surpriseBtn.disabled = !entries.length;
   resultsEl.textContent = "";
   if (!entries.length) {
     if (emptyText) resultsEl.appendChild(el("li", "result-empty", emptyText));
@@ -1291,6 +1340,86 @@ function showOnMap(entry) {
   if (!marker || !map.hasLayer(marker)) return;
   document.getElementById("map").scrollIntoView({ block: "nearest" });
   marker.openPopup();
+}
+
+// ---------- F18: "Surprise me", a random pick from the spots currently listed ----------
+const surpriseBtn = document.getElementById("surprise-btn");
+const viewStatusEl = document.getElementById("view-status");
+const shareUrlEl = document.getElementById("share-url");
+let listed = [];       // what the results list shows: passing the filters, and in range once pinned
+let lastSurprise = ""; // avoid picking the same spot twice in a row
+
+function clearViewStatus() {
+  viewStatusEl.textContent = "";
+  shareUrlEl.hidden = true;
+}
+
+surpriseBtn.addEventListener("click", () => {
+  if (!listed.length) return;
+  const fresh = listed.filter(e => favKey(e.item) !== lastSurprise);
+  const pool = fresh.length ? fresh : listed;
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  lastSurprise = favKey(pick.item);
+  clearViewStatus();
+  viewStatusEl.textContent = `How about ${pick.item.name}?`;
+  showOnMap(pick);
+});
+
+// ---------- Shareable links: ?pin=lat,lng&mode=time&r=10&cuisine=Thai&price=$,$$ ----------
+// Only the view is shared. Which layers are ticked and which spots are favourites stay personal.
+const shareBtn = document.getElementById("share-btn");
+
+function viewUrl() {
+  const { lat, lng } = pin.getLatLng();
+  const q = new URLSearchParams({
+    pin: `${lat.toFixed(5)},${lng.toFixed(5)}`, mode: radiusMode, r: radiusSelect.value
+  });
+  if (cuisineFilter.value) q.set("cuisine", cuisineFilter.value);
+  const prices = priceFilters.filter(b => b.checked).map(b => b.value);
+  if (prices.length) q.set("price", prices.join(","));
+  return `${location.origin}${location.pathname}?${q}`;
+}
+
+shareBtn.addEventListener("click", async () => {
+  if (!pin) return;
+  const url = viewUrl();
+  clearViewStatus();
+  if (await copyText(url)) {
+    viewStatusEl.textContent = "Link copied.";
+  } else {
+    // Clipboard blocked: show the link selected so it can be copied by hand
+    viewStatusEl.textContent = "Copy this link:";
+    shareUrlEl.value = url;
+    shareUrlEl.hidden = false;
+    shareUrlEl.select();
+  }
+});
+
+// Restore a shared view. Anything missing or unrecognised is ignored.
+function applySharedView() {
+  const q = new URLSearchParams(location.search);
+  if (!q.has("pin")) return;
+
+  const mode = q.get("mode");
+  if (mode === "time" || mode === "distance") {
+    radiusMode = mode;
+    radiusModeInputs.forEach(i => { i.checked = i.value === radiusMode; });
+    fillRadiusOptions();
+  }
+  if (RADIUS_OPTIONS[radiusMode].includes(Number(q.get("r")))) radiusSelect.value = q.get("r");
+  cuisineFilter.value = CUISINES.includes(q.get("cuisine")) ? q.get("cuisine") : "";
+  const prices = (q.get("price") || "").split(",");
+  priceFilters.forEach(b => { b.checked = prices.includes(b.value); });
+  favOnly.checked = false; // the browser may have restored it, and it would hide shared results
+  applyFilters();
+
+  const [lat, lng] = q.get("pin").split(",").map(Number);
+  if (Number.isFinite(lat) && Number.isFinite(lng)) {
+    if (insideArea(lat, lng)) map.setView([lat, lng], 15, { animate: false });
+    setPin(L.latLng(lat, lng)); // warns if the point is outside the area
+  }
+  // Drop the parameters so a later reload does not jump back to this pin
+  history.replaceState(null, "", location.pathname);
 }
 
 radiusModeInputs.forEach(input => input.addEventListener("change", () => {
@@ -1348,6 +1477,7 @@ function spotPopup(spot) {
   box.appendChild(sourceTag(spot.source === "community" ? "community" : "curated"));
 
   box.appendChild(el("h3", "spot-name", spot.name));
+  box.appendChild(favButton(spot));
   box.appendChild(el("p", "spot-meta",
     [spot.cuisine, spot.priceLevel, spot.neighbourhood].filter(Boolean).join(" \u00B7 ")));
   if (spot.signatureDish) {
@@ -1494,6 +1624,7 @@ function setupLayerToggles() {
 setupLayerToggles();
 loadLocations();
 loadMySpots();
+applySharedView();
 
 // ---------- Config from the container's environment variables (/api/config) ----------
 // Shows the banner text and the image version in the footer. If the endpoint is
