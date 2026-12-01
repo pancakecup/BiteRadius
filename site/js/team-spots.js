@@ -65,7 +65,7 @@ function spotPopup(spot) {
   const dist = distanceText(spot);
   if (dist) box.appendChild(el("p", "spot-meta", dist));
   box.appendChild(el("p", "spot-visit",
-    spot.visited ? `Visited${spot.visitedOn ? " on " + spot.visitedOn : ""}` : "Not visited yet"));
+    spot.visited ? "Visited" : "Not visited yet"));
 
   // Only link out to https URLs
   if (typeof spot.mapsUrl === "string" && spot.mapsUrl.startsWith("https://")) {
@@ -102,7 +102,7 @@ function spotCard(spot) {
   if (dist) body.appendChild(el("p", "spot-card-meta", dist));
 
   body.appendChild(el("p", "spot-card-visit",
-    spot.visited ? `Visited${spot.visitedOn ? " on " + spot.visitedOn : ""}` : "Not visited yet"));
+    spot.visited ? "Visited" : "Not visited yet"));
 
   card.appendChild(body);
   return card;

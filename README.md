@@ -203,7 +203,7 @@ request. A broken SQL file fails the build before anything ships.
 - To promote a user spot, use **Copy SQL** on it and paste the result into the SQL file.
 - Put dish photos under `site/images/dishes/` and set `dish_image` to the matching path. A spot
   without a photo shows a cuisine icon.
-- `visited` and `visited_on` are also set in the SQL file.
+- `visited` is also set in the SQL file.
 
 **Many spots from a list**
 
