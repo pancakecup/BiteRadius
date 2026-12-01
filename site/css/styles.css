@@ -153,6 +153,9 @@ body {
 
 .spot-popup { font-family: var(--font-body); }
 .spot-img { display: block; width: 100%; max-height: 120px; object-fit: cover; border-radius: 8px; margin-bottom: 8px; }
+/* Cuisine icon shown when a spot has no dish photo (sized by .spot-img, .spot-card-img, .result-img) */
+div.dish-placeholder { display: flex; align-items: center; justify-content: center; background: #F3E9DC; font-size: 2.5rem; line-height: 1; }
+.spot-img.dish-placeholder { height: 80px; }
 .spot-name { margin: 0 0 4px; font: 600 1rem/1.3 var(--font-head); }
 .spot-popup p { margin: 0 0 4px; }
 .spot-meta { color: var(--muted); font-size: 0.9rem; }

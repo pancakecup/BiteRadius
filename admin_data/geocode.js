@@ -73,7 +73,8 @@ const isFood = (r) => (r.category === "amenity" && FOOD_AMENITY.test(r.type)) ||
 
 // OSM cuisine tag -> the cuisines table in biteradius.sql
 const CUISINES = [
-  ["Japanese", /japanese|sushi|ramen|udon/], ["Chinese", /chinese|dumpling|cantonese|sichuan|bubble_tea/],
+  ["Boba", /bubble_tea/],
+  ["Japanese", /japanese|sushi|ramen|udon/], ["Chinese", /chinese|dumpling|cantonese|sichuan/],
   ["Korean", /korean/], ["Thai", /thai/], ["Vietnamese", /vietnamese|pho|banh_mi/],
   ["Indian", /indian/], ["Italian", /italian|pasta/], ["Mexican", /mexican|taco/],
   ["Middle Eastern", /middle_eastern|lebanese|turkish|kebab|shawarma|persian|falafel/],

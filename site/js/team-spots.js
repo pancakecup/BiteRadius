@@ -14,15 +14,33 @@ function spotIcon(spot, rank = 0, near = false) {
   return pillIcon(el("span", cls, pinLabel(rank, mark + spot.priceLevel)));
 }
 
-// Dish photo element for a spot, or null if there isn't a usable one.
+// Stand-in picture for a spot without a photo, by cuisine
+const CUISINE_ICONS = {
+  "Japanese": "🍜", "Chinese": "🥟", "Korean": "🍲", "Thai": "🍛", "Vietnamese": "🍜",
+  "Indian": "🍛", "Italian": "🍝", "Mexican": "🌮", "Middle Eastern": "🥙", "Caribbean": "🍗",
+  "Greek": "🥗", "Burgers": "🍔", "Pizza": "🍕", "Cafe/Bakery": "🥐", "Vegetarian/Vegan": "🥦",
+  "Bar": "🍺", "Sandwich": "🥪", "Dessert": "🍰", "Boba": "🧋", "Fish (Cooked)": "🐟",
+  "Fish (Raw)": "🍣", "Other": "🍽️"
+};
+
+function dishPlaceholder(spot, className) {
+  const box = el("div", `${className} dish-placeholder`, CUISINE_ICONS[spot.cuisine] || CUISINE_ICONS.Other);
+  box.setAttribute("aria-hidden", "true"); // decoration: the cuisine is already shown as text
+  return box;
+}
+
+// Dish photo element for a spot, or the cuisine placeholder if there isn't a usable one.
 // Only images from our own images/ folder are allowed.
 function dishPhoto(spot, className) {
   const img = spot.dishImage;
-  if (!img || !/^images\/[\w\-./]+$/.test(img) || img.includes("..")) return null;
+  if (!img || !/^images\/[\w\-./]+$/.test(img) || img.includes("..")) {
+    return dishPlaceholder(spot, className);
+  }
   const pic = el("img", className);
   pic.alt = spot.signatureDish ? `Signature dish: ${spot.signatureDish}` : "";
   pic.loading = "lazy";
-  pic.addEventListener("error", () => pic.remove()); // hide if the file is missing
+  // The file is missing: swap in the placeholder
+  pic.addEventListener("error", () => pic.replaceWith(dishPlaceholder(spot, className)));
   pic.src = img;
   return pic;
 }
@@ -31,8 +49,7 @@ function dishPhoto(spot, className) {
 function spotPopup(spot) {
   const box = el("div", "spot-popup");
 
-  const pic = dishPhoto(spot, "spot-img");
-  if (pic) box.appendChild(pic);
+  box.appendChild(dishPhoto(spot, "spot-img"));
   box.appendChild(sourceTag(spot.source === "community" ? "community" : "curated"));
 
   box.appendChild(el("h3", "spot-name", spot.name));
@@ -66,8 +83,7 @@ function spotPopup(spot) {
 function spotCard(spot) {
   const card = el("div", "spot-card");
 
-  const pic = dishPhoto(spot, "spot-card-img");
-  if (pic) card.appendChild(pic);
+  card.appendChild(dishPhoto(spot, "spot-card-img"));
 
   const body = el("div", "spot-card-body");
   body.appendChild(el("p", "spot-card-name", spot.name));
