@@ -202,8 +202,8 @@ Requirement IDs come from the original function handoff. Status key: **Done** (b
 | ~~F6~~ | ~~Result cards: name, rating, distance, walking time, cuisine, price per person, signature dish~~ | Covered | Covered by the results list in 6.2. Decided November 30, 2026: the price tier ($, $$, $$$) is accepted as "price per person", so no new column. Rating was taken out of scope and moved to F19 |
 | ~~F7~~ | ~~Map markers show only the results, numbered by rank~~ | Built | Moved to 6.2 as "F7 Map pins follow the results" |
 | F8 | Hover/click a card highlights its marker, and vice versa | Should | |
-| F9 | Filter by cuisine and price tier | Should | Cuisine list is in the `cuisines` table |
-| F10 | "Use my location" button with graceful fallback if denied | Should | Must still respect the service-area boundary |
+| ~~F9~~ | ~~Filter by cuisine and price tier~~ | Built | "Filters" in the side panel: one cuisine or all, any mix of price tiers. Applies to the results list, map pins and radius line; not remembered between visits; saving a spot the filters would hide clears them. Checked in headless Chrome |
+| ~~F10~~ | ~~"Use my location" button with graceful fallback if denied~~ | Built | Under "Your pin". Outside the area, denied, failed or unavailable shows a warning and map clicks still work. Needs https or localhost. Checked in headless Chrome with simulated positions; not yet on a real device |
 | F11 | Empty state ("No spots in this radius, try a bigger one") | Must | |
 | F16 | `GET /api/search` returns ranked results; client-side ranking stays as fallback | Could | |
 | F17 | Draggable pin and resizable circle with live re-ranking | Could | Debounce geocoding about 500 ms after the drag stops (Nominatim allows about 1 request per second) |
