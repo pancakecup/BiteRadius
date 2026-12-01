@@ -1,72 +1,170 @@
 # BiteRadius
 
-A Toronto food finder: a Leaflet map with pins for food spots read from a SQL database.
-Packaged as a Docker container, stored in a private Amazon ECR repository, and run on
-**Amazon ECS Express Mode** (Fargate + HTTPS load balancer + auto scaling), deployed from GitHub Actions.
+A map of food spots in central Toronto. Drop a pin, pick a walking radius, and see what is nearby.
+
+The service area runs from Dufferin St (west) to Bayview Ave (east), and from the waterfront to Bloor St (north).
+
+- **Front end:** plain HTML, CSS and JavaScript with a Leaflet map. No build step.
+- **Server:** Express with SQLite (built into Node), plus a small JSON API.
+- **Hosting:** a Docker image in a private Amazon ECR repository, run on **Amazon ECS Express Mode**
+  (Fargate + HTTPS load balancer + auto scaling) and deployed from GitHub Actions.
 
 > **Why not App Runner?** AWS closed App Runner to new customers on April 30, 2026 and recommends
 > ECS Express Mode instead. Express Mode is ECS on Fargate, which the NEST 206 Project 6 outline allows.
 > Confirm this with your instructor.
 
-## What is in this package
+## Contents
 
-```
-biteradius/
-├── Dockerfile                  multi-stage, non-root, HEALTHCHECK, builds the database
-├── docker-compose.yml          local run: docker compose up --build
-├── .github/workflows/          deploy.yml (push to main), ci.yml (pull request check)
-├── start.sh, start.bat         local launchers (start-docker.* for Docker)
-├── server/
-│   ├── server.js               Express: /healthz, /api/config, /api/locations, static site
-│   ├── build-db.js             builds the SQLite file from data/biteradius.sql (Node's built-in SQLite)
-│   ├── user-store.js           storage for user-added spots (separate writable database)
-│   ├── data/biteradius.sql     schema + TEST locations (edit this to add real spots)
-│   └── package.json + package-lock.json
-├── site/                       front end (HTML, CSS, JS, Leaflet map, pins, popups, 404 page)
-│   └── images/dishes/          placeholder dish photos (replace with real ones)
-└── deploy/                     AWS scripts and IAM policy templates (see below)
-```
+- [Features](#features)
+- [Run it locally](#run-it-locally)
+- [Project layout](#project-layout)
+- [API](#api)
+- [Settings](#settings)
+- [User spots](#user-spots)
+- [Approving shared spots](#approving-shared-spots)
+- [Adding team picks](#adding-team-picks)
+- [Deploy to AWS](#deploy-to-aws)
+- [Day-to-day commands](#day-to-day-commands)
+- [Timing for the live demo](#timing-for-the-live-demo)
+- [Cost and cleanup](#cost-and-cleanup)
+- [Troubleshooting](#troubleshooting)
+- [Testing](#testing)
+
+## Features
+
+| Feature | What it does |
+|---|---|
+| Pin | Click or tap the map, or choose **Use my location**. **Clear pin** removes it |
+| Radius | By walking time (5 to 30 minutes, default 10) or distance (250 m to 2 km) |
+| Results | Every spot in the radius, closest first, numbered to match the map pins. A count button under the pin status jumps to the list |
+| Empty radius | Offers to clear filters, show hidden layers or widen the radius, or lists the closest spots outside it |
+| Filters | Cuisine, price (`$`, `$$`, `$$$`) and **Favourites only** |
+| Map layers | **Show on map** switches team picks, your spots and other users' spots (off by default) |
+| Favourites | Star a spot from its card or popup. Kept in this browser |
+| Surprise me | Opens a random spot from the current list |
+| Copy link | Shares the pin, radius, cuisine and price filters. The link contains the pin's position |
+| Add a spot | Save your own spot at the pin, private or shared |
+
+Walking distance is an estimate: straight-line distance times a detour factor (1.3), at 80 m per minute.
+
+The pin's position is sent to OpenStreetMap services to look up addresses and businesses.
 
 ## Run it locally
 
-Without Docker (Node.js 22.13 or newer; SQLite is built into Node, nothing to compile):
+You need Node.js **22.13 or newer**. SQLite is built into Node, so there is nothing to compile.
+
+The quickest way is the launcher, which installs dependencies on the first run:
+
+```bash
+./start.sh           # macOS, Linux, Git Bash
+start.bat            # Windows
+```
+
+Or run it by hand:
 
 ```bash
 cd server
 npm install
 npm start            # builds the database on first start
-# open http://localhost:8080
 ```
 
-With Docker:
+Or use Docker (`start-docker.sh` / `start-docker.bat` do the same):
 
 ```bash
 docker compose up --build
-# open http://localhost:8080
 ```
 
-To run the tests: `cd server && npm test`.
+Then open <http://localhost:8080>.
 
-## Adding your own spots
+| Task | Command (from `server/`) |
+|---|---|
+| Run the tests | `npm test` |
+| Rebuild the database after editing the SQL | `npm run build-db` |
 
-Drop a pin and choose **Add a spot here**. The form offers names of known spots and OpenStreetMap
-businesses near the pin. Spots are saved on the server in their own database
-(`server/data/user-locations.db`, or the `userdata` volume in Docker), separate from the team's picks.
-A browser cookie identifies your device, so there is no sign-in, but clearing cookies loses access
-to your spots. Spots are private unless you choose to share them. A shared spot is visible only to
-you until a team member approves it; then other users see its name and place, never who added it.
-When 100 spots are waiting for approval, new spots can only be saved privately. Use the **Show on map** checkboxes to show any mix of team picks, your
-spots and other users' spots. To start over, stop the server and delete `server/data/user-locations.db`.
+## Project layout
 
-**On AWS** spots are saved in a DynamoDB table (`biteradius-user-locations`), so they survive deploys
-and every task sees the same ones. The deploy scripts set this up (step `05` below); it has not yet
-been run on real AWS.
+```
+BiteRadius/
+├── Dockerfile                  multi-stage, non-root, HEALTHCHECK, builds the database
+├── docker-compose.yml          local container run, with a volume for user spots
+├── start.*, start-docker.*     local launchers
+├── .github/workflows/          ci.yml (pull requests to main), deploy.yml (push to main)
+├── server/
+│   ├── server.js               Express: API and static site
+│   ├── user-store.js           storage for user spots (SQLite or DynamoDB)
+│   ├── build-db.js             builds the SQLite file from the SQL below
+│   ├── check-node.js           Node version check used by the launchers
+│   ├── data/biteradius.sql     source of truth: schema and team picks
+│   └── test/                   tests (Node's built-in runner)
+├── site/
+│   ├── index.html, 404.html, css/
+│   ├── js/                     plain scripts, loaded in order by index.html
+│   └── images/dishes/          dish photos (current ones are placeholders)
+├── deploy/                     AWS scripts, settings and IAM policy templates
+├── admin_data/                 tool that turns a list of place names into SQL
+├── docs/, handoffs/            design notes and agent instructions
+└── CLAUDE.md                   guidance for Claude Code, including architecture notes
+```
+
+## API
+
+| Route | Purpose |
+|---|---|
+| `GET /healthz` | Health check |
+| `GET /api/config` | Walking speed, detour factor, banner text, version |
+| `GET /api/locations` | All team picks |
+| `GET /api/user-locations?include=mine,others` | Your spots and other users' approved shared spots |
+| `POST /api/user-locations` | Save a spot (JSON, same origin) |
+| `DELETE /api/user-locations/:id` | Delete one of your own spots |
+| `GET /api/name-suggestions?lat=&lng=` | Known spots within 75 m of a pin |
+
+Team picks are read-only at runtime. User spots go in a separate, writable database.
+
+## Settings
+
+Environment variables read by the server:
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `PORT` | `8080` | Port to listen on |
+| `BANNER_TEXT` | empty | Footer text |
+| `WALK_M_PER_MIN` | `80` | Walking speed |
+| `DETOUR_FACTOR` | `1.3` | Walking distance divided by straight-line distance |
+| `IMAGE_TAG` | `dev` | Version shown in the footer (a full commit SHA is shortened to 7 characters) |
+| `DB_PATH` | `server/data/biteradius.db` | Team picks database |
+| `USER_STORE` | `sqlite` | `sqlite` or `dynamodb` |
+| `USER_DB_PATH` | `server/data/user-locations.db` | User spots database (SQLite) |
+| `USER_TABLE` | none | User spots table (DynamoDB) |
+| `TRUST_PROXY` | unset | Set to `1` behind a load balancer |
+
+On AWS these come from `deploy/config.env` and the deploy scripts.
+
+## User spots
+
+Drop a pin and choose **Add a spot here**. The form suggests names of known spots and OpenStreetMap
+businesses near the pin.
+
+- A browser cookie identifies your device, so there is no sign-in. Clearing cookies loses access to your spots.
+- Spots are private unless you choose to share them.
+- A shared spot is visible only to you until a team member approves it. Other users then see its
+  details, never who added it.
+- Limits: 50 spots per device. When 100 shared spots are waiting for approval, new spots can only be saved privately.
+
+**Where they are stored**
+
+| Environment | Storage | To start over |
+|---|---|---|
+| Node | `server/data/user-locations.db` | Stop the server and delete the file |
+| Docker | the `userdata` volume | `docker compose down -v` |
+| AWS | DynamoDB table `biteradius-user-locations`, which survives deploys and is shared by all tasks | `deploy/teardown.sh --all` deletes it |
+
+The DynamoDB setup has only been tested with stand-ins, not on real AWS.
 
 ## Approving shared spots
 
-Check the queue daily and just before a demo. Approve a spot if it looks like a real food business at
-that pin and none of its text (name, dish, address, neighbourhood) is offensive, promotional or
-personal. Accuracy of price, cuisine or dish is not checked.
+There is no admin page. Check the queue daily and just before a demo. Approve a spot if it looks like
+a real food business at that pin and none of its text (name, dish, address, neighbourhood) is
+offensive, promotional or personal. Accuracy of price, cuisine or dish is not checked.
 
 **On AWS** (DynamoDB console > Explore items > `biteradius-user-locations`):
 
@@ -76,8 +174,7 @@ personal. Accuracy of price, cuisine or dish is not checked.
 - Hide an approved spot again: set `approved` to false, or delete the item. A spot set to false counts
   as waiting but the "Not exists" filter will not list it, so deleting is usually better.
 
-**Locally**, in Git Bash, macOS or Linux, from `server/` (the server must have started once since this
-feature was added):
+**Locally**, in Git Bash, macOS or Linux, from `server/` (the server must have started at least once):
 
 ```bash
 # list waiting spots
@@ -91,25 +188,52 @@ In Docker, put `docker compose exec biteradius` in front of each command.
 To show it live: save a shared spot, approve it, then tick **Other users' spots** again in a second
 browser.
 
-## Favourites, Surprise me and links
+## Adding team picks
 
-Star a spot from its card or popup, and tick **Favourites only** to list just those. Favourites are
-kept in this browser. **Surprise me** opens a random spot from the current list. **Copy link**
-shares the pin, radius, cuisine and price filters; the link contains the pin's position.
+`server/data/biteradius.sql` holds all team picks. Edit it, never the `.db` file, and open a pull
+request. A broken SQL file fails the build before anything ships.
+
+> **Current data:** 68 imported places plus 6 fictional test entries (names starting with "Test"),
+> which should be removed before a public launch. Imported places have a placeholder price of `$$`,
+> and cuisine `Other` means unknown. Check both by hand.
+
+**One spot at a time**
+
+- Add an `INSERT` to the SQL file. Coordinates must fall inside the service area (the database rejects others).
+- To promote a user spot, use **Copy SQL** on it and paste the result into the SQL file.
+- Put dish photos under `site/images/dishes/` and set `dish_image` to the matching path. A spot
+  without a photo shows a cuisine icon.
+- `visited` and `visited_on` are also set in the SQL file.
+
+**Many spots from a list**
+
+`admin_data/geocode.js` takes a CSV with `Title` and `URL` columns (optionally `Note` and `Comment`)
+and looks up each name on OpenStreetMap, at about one request per second. From the repository root:
+
+```bash
+node admin_data/geocode.js admin_data/numba2.csv        # add a number to limit the rows
+```
+
+It overwrites two files in `admin_data/`:
+
+- `spots.sql`: places with one clear match inside the map. Check them, then copy them into `biteradius.sql`.
+- `review.csv`: places to check by hand (not found, several branches, duplicates, no name).
+
+Places outside the map are only counted. Results are cached in `geocode-cache.json`.
 
 ## Deploy to AWS
+
+> **Merging to `main` deploys.** The deploy workflow fails until steps 1 to 3 below are done.
 
 You need: an AWS account with admin-level access for the one-time setup, AWS CLI v2, `jq`, Docker,
 git, and a GitHub repository for this code. The scripts are bash: use macOS, Linux, WSL, Git Bash,
 or AWS CloudShell (CloudShell has the AWS CLI and jq).
 
-Merging to `main` runs the deploy workflow. It fails until steps 1 to 3 below are done.
-
 **Service created before DynamoDB was added?** Before merging or deploying, re-run
 `deploy/02-setup-iam.sh` (lets GitHub pass the new role) and run `deploy/05-setup-dynamodb.sh`.
 
 1. **Edit `deploy/config.env`**: set `GITHUB_REPO` (owner/repo), `ALERT_EMAIL`, and check `AWS_REGION`.
-2. **Log in to AWS** (`aws configure` or `aws sso login`), then run from the repo root:
+2. **Log in to AWS** (`aws configure` or `aws sso login`), then run from the repo root, in this order:
 
 ```bash
 chmod +x deploy/*.sh                 # only needed if the files lost their executable bit
@@ -132,16 +256,20 @@ deploy/03-create-service.sh          # creates the Express Mode service; prints 
 | `ECS_SERVICE_ARN` | the service ARN printed by step `03` |
 
 4. **Push to `main`.** The workflow validates the SQL, builds the image, pushes `:<commit SHA>` and
-   `:latest` to ECR, updates the service to the SHA image with the settings in `deploy/config.env`, and waits until the new version is the one
-   answering (it fails if that does not happen). No AWS keys are stored in GitHub (OIDC).
+   `:latest` to ECR, updates the service to the SHA image with the settings in `deploy/config.env`, and
+   waits until the new version is the one answering (it fails if that does not happen). No AWS keys are
+   stored in GitHub (OIDC).
+
+Pull requests to `main` run a separate check: build the database, run the tests, build the image and
+call the container's health check.
 
 ## Day-to-day commands
 
 | Task | Command |
 |---|---|
 | Show URL, service status, recent images | `deploy/status.sh` |
-| Deploy from your laptop (same as CI) | `deploy/deploy.sh` |
-| Change settings live (banner, walking speed) | `deploy/set-config.sh BANNER_TEXT="Hello class"` |
+| Deploy from your laptop | `deploy/deploy.sh` |
+| Change settings live (banner, walking speed, detour factor) | `deploy/set-config.sh BANNER_TEXT="Hello class"` |
 | Roll back to an older commit | `deploy/rollback.sh <sha>` (no argument lists recent tags) |
 | Delete the service (stops the charges) | `deploy/teardown.sh` (add `--all` to remove ECR, **all saved user spots**, roles, budget) |
 
@@ -150,7 +278,7 @@ Every deploy, rollback and `set-config.sh` sends the complete settings from your
 (and commit it) to keep it. Images built before DynamoDB was added cannot run with these settings, so
 do not roll back to them.
 
-## Timing for the live demo (important)
+## Timing for the live demo
 
 Express Mode deploys with a **canary rollout**: new tasks start, 5% of traffic moves to them, there is
 a 3-minute bake, then 100% of traffic moves, then another 3-minute bake before the old tasks stop. A
@@ -162,20 +290,13 @@ during the first minutes a refresh may still show the old version.
   `set-config.sh` change shows new banner text.
 - Rehearse the full cycle once, and keep a screen recording as a backup.
 
-## Adding real restaurants
-
-Edit `server/data/biteradius.sql` (the `INSERT` at the bottom), add dish photos under
-`site/images/dishes/` using the filenames from the `dish_image` column, and open a pull request.
-The pipeline rebuilds the database from the SQL on every push, and a broken SQL file fails the build
-before anything ships. Coordinates must fall inside the service area (the database rejects pins outside it).
-`visited` is data you change in the SQL file; the database is read-only at runtime.
-
 ## Cost and cleanup
 
-You pay for Fargate, the Application Load Balancer, CloudWatch logs and data transfer. The load balancer
-is usually the larger part. `config.env` caps the service at 2 tasks, and you can set `TASK_CPU=0.5` and
-`TASK_MEMORY=1` to shrink the tasks. After grading run `deploy/teardown.sh --all`, then confirm in the
-console that no load balancer remains (EC2 > Load Balancers).
+You pay for Fargate, the Application Load Balancer, DynamoDB requests, CloudWatch logs and data
+transfer. The load balancer is usually the larger part. `config.env` caps the service at 2 tasks, and
+you can set `TASK_CPU=0.5` and `TASK_MEMORY=1` to shrink the tasks. After grading run
+`deploy/teardown.sh --all`, then confirm in the console that no load balancer remains
+(EC2 > Load Balancers).
 
 ## Troubleshooting
 
@@ -188,20 +309,20 @@ console that no load balancer remains (EC2 > Load Balancers).
 | Banner text changes back after a deploy | Deploys send `deploy/config.env`. Put the new `BANNER_TEXT` there and commit it |
 | Saving a spot shows "Server error" on AWS | Check the task logs. Run `deploy/05-setup-dynamodb.sh`, then deploy again so the task has the role |
 | Express Mode is unavailable in your account or region | Create a standard ECS Fargate service behind an Application Load Balancer instead (allowed by the outline) |
-| Workflow fails at "Validate the database SQL" | There is an error in `server/data/biteradius.sql`. Run `cd server && npm run build-db` locally to see it |
+| The deploy workflow fails at "Validate the database SQL" | There is an error in `server/data/biteradius.sql`. Run `cd server && npm run build-db` locally to see it |
 
-## What was and was not tested
+## Testing
 
-Tested in a sandbox: the server in both the repository layout and the Docker runtime layout, all
-endpoints, database build and validation, the front end (pins, popups, footer, HTML escaping) in a
-simulated browser with real Leaflet, every deploy script against a mocked `aws`/`docker`, bash lint
-(shellcheck), and YAML/JSON syntax.
+`cd server && npm test` covers the API (against a real server on temporary databases), the user-spot
+store (DynamoDB through a stand-in client) and the empty-radius logic. There is no linter.
 
-**Not tested** (no Docker or AWS account was available): `docker build`, and every real AWS call.
-Express Mode is new, so run the steps once early, well before the demo, and fix anything AWS reports.
-The IAM policy for the GitHub role is written from the documented actions; if the first pipeline run
-reports a missing permission, see the troubleshooting table.
+Earlier sandbox testing also covered the server in the Docker runtime layout, the front end in a
+simulated browser, the deploy scripts against mocked `aws`/`docker` commands, shellcheck and YAML/JSON
+syntax. Those checks predate some later changes.
+
+**Not confirmed:** real AWS calls, including DynamoDB. Run the setup well before the demo and fix
+anything AWS reports. If the first pipeline run reports a missing permission, see the troubleshooting table.
 
 ## Credits
 
-Map data (c) OpenStreetMap contributors. Map library: Leaflet.
+Map and location data (c) OpenStreetMap contributors (ODbL). Map library: Leaflet.
