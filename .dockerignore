@@ -1,0 +1,13 @@
+.git
+.github
+deploy
+docs
+node_modules
+server/node_modules
+server/data/*.db
+server/data/*.db-journal
+server/data/*.db-wal
+server/data/*.db-shm
+*.md
+docker-compose.yml
+.env

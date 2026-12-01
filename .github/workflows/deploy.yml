@@ -1,0 +1,62 @@
+name: Build, push and deploy BiteRadius
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write   # required for OIDC
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Validate the database SQL (build it and count locations)
+        working-directory: server
+        run: |
+          npm ci
+          node build-db.js
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Log in to Amazon ECR
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push image (SHA and latest tags)
+        env:
+          REPO: ${{ steps.ecr.outputs.registry }}/${{ secrets.ECR_REPOSITORY }}
+        run: |
+          docker build --build-arg IMAGE_TAG=${{ github.sha }} \
+            -t "$REPO:${{ github.sha }}" -t "$REPO:latest" .
+          docker push "$REPO:${{ github.sha }}"
+          docker push "$REPO:latest"
+
+      - name: Deploy the commit SHA image to ECS Express Mode
+        env:
+          REPO: ${{ steps.ecr.outputs.registry }}/${{ secrets.ECR_REPOSITORY }}
+        run: |
+          aws ecs update-express-gateway-service \
+            --service-arn "${{ secrets.ECS_SERVICE_ARN }}" \
+            --primary-container "{\"image\": \"$REPO:${{ github.sha }}\"}"
+          echo "Deployment started for ${{ github.sha }}. Express Mode uses a canary rollout (about 6 to 8 minutes)."

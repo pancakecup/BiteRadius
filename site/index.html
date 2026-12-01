@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BiteRadius | Best food within walking distance in Toronto</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="header">
+    <h1>BiteRadius</h1>
+    <p>Drop a pin anywhere in Toronto and see the best places to eat nearby.</p>
+  </header>
+
+  <main class="layout">
+    <section class="map-wrap" aria-label="Map of Toronto">
+      <div id="map" role="application" aria-label="Interactive map. Click or tap to place a pin."></div>
+    </section>
+
+    <aside class="panel">
+      <h2>Your pin</h2>
+      <p id="status" class="status" role="status" aria-live="polite">Click the map to drop a pin.</p>
+      <p id="nearby" class="area-note" role="status" aria-live="polite"></p>
+      <h2 class="area-title">Search radius</h2>
+      <fieldset class="radius">
+        <legend class="sr-only">Measure the radius by</legend>
+        <div class="radius-mode">
+          <label><input type="radio" name="radius-mode" value="time" checked> Walking time</label>
+          <label><input type="radio" name="radius-mode" value="distance"> Distance</label>
+        </div>
+        <label for="radius-value" class="radius-label">Within</label>
+        <select id="radius-value"></select>
+      </fieldset>
+      <p id="radius-status" class="area-note" role="status" aria-live="polite">Drop a pin to see which spots are in range.</p>
+      <h2 class="area-title">Food spots</h2>
+      <p id="spots-status" class="area-note" role="status" aria-live="polite">Loading spots&hellip;</p>
+      <fieldset class="layer-toggles">
+        <legend>Show on map</legend>
+        <label><input type="checkbox" id="chk-creator" checked> Team picks
+          <span class="tag tag-curated">Curated</span> <span class="tag tag-community">Community</span></label>
+        <label><input type="checkbox" id="chk-mine" checked> My spots
+          <span class="tag tag-mine">Your spot</span></label>
+        <label><input type="checkbox" id="chk-others"> Other users' spots
+          <span class="tag tag-others">Shared</span></label>
+      </fieldset>
+      <ul class="tag-legend" aria-label="What the tags mean">
+        <li><span class="tag tag-curated">Curated</span> picked by the BiteRadius team</li>
+        <li><span class="tag tag-community">Community</span> suggested by a user, added by the team</li>
+        <li><span class="tag tag-mine">Your spot</span> saved by you on this device</li>
+        <li><span class="tag tag-others">Shared</span> added by another user, not checked by the team</li>
+      </ul>
+      <p class="area-note">To add a spot, drop a pin on it and choose <strong>Add a spot here</strong>.
+        Shared spots show their name and place to other users, never who added them.</p>
+      <ol id="results" class="results" aria-label="Food spots, closest first"></ol>
+      <h2 class="area-title">Map area</h2>
+      <p class="area-note">Dufferin St (west), Bloor St (north), Bayview Ave (east) and the waterfront (south).</p>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <p id="footer-text"></p>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="js/boundary.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

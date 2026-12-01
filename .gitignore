@@ -1,0 +1,9 @@
+node_modules/
+server/data/*.db
+server/data/*.db-*
+log/
+*.log
+.env
+.claude/settings.local.json
+deploy/.service-arn
+deploy/.last-tag

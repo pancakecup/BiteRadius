@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# Shared helpers, sourced by the other scripts. Not meant to be run directly.
+# shellcheck disable=SC2034  # variables here are used by the scripts that source this file
+set -euo pipefail
+
+DEPLOY_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT_DIR="$(cd "$DEPLOY_DIR/.." && pwd)"
+
+# Git Bash on Windows: the AWS CLI needs C:/... paths in file:// arguments, and
+# "/healthz" must not be rewritten into a Windows file path.
+if command -v cygpath >/dev/null 2>&1; then
+  DEPLOY_DIR="$(cygpath -m "$DEPLOY_DIR")"
+  ROOT_DIR="$(cygpath -m "$ROOT_DIR")"
+  export MSYS2_ARG_CONV_EXCL="/healthz"
+fi
+
+set -a
+# shellcheck disable=SC1091
+source "$DEPLOY_DIR/config.env"
+set +a
+
+log()  { printf '\n==> %s\n' "$*"; }
+fail() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
+need() { for c in "$@"; do command -v "$c" >/dev/null 2>&1 || fail "Missing required tool: $c"; done; }
+
+need aws jq
+export AWS_DEFAULT_REGION="$AWS_REGION"
+export AWS_PAGER=""
+
+ACCOUNT_ID="$(aws sts get-caller-identity --query Account --output text)" \
+  || fail "AWS credentials are not configured (try: aws configure, or run this in AWS CloudShell)"
+REGISTRY="$ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com"
+REPO_URI="$REGISTRY/$APP_NAME"
+
+EXEC_ROLE_NAME="$APP_NAME-task-execution-role"
+INFRA_ROLE_NAME="$APP_NAME-express-infra-role"
+GH_ROLE_NAME="$APP_NAME-github-deploy-role"
+EXEC_ROLE_ARN="arn:aws:iam::$ACCOUNT_ID:role/$EXEC_ROLE_NAME"
+INFRA_ROLE_ARN="arn:aws:iam::$ACCOUNT_ID:role/$INFRA_ROLE_NAME"
+GH_ROLE_ARN="arn:aws:iam::$ACCOUNT_ID:role/$GH_ROLE_NAME"
+
+SERVICE_ARN_FILE="$DEPLOY_DIR/.service-arn"
+EXPECTED_SERVICE_ARN="arn:aws:ecs:$AWS_REGION:$ACCOUNT_ID:service/default/$APP_NAME"
+
+# The service ARN comes from $ECS_SERVICE_ARN, or the file written by 03-create-service.sh,
+# or (since the service name is fixed) the expected ARN.
+service_arn() {
+  if [[ -n "${ECS_SERVICE_ARN:-}" ]]; then echo "$ECS_SERVICE_ARN"
+  elif [[ -s "$SERVICE_ARN_FILE" ]]; then cat "$SERVICE_ARN_FILE"
+  else echo "$EXPECTED_SERVICE_ARN"
+  fi
+}
+
+# Environment variables for the container, as a JSON array (values passed through jq, so quotes are safe)
+env_json() {
+  jq -cn \
+    --arg walk "$WALK_M_PER_MIN" --arg detour "$DETOUR_FACTOR" --arg banner "$BANNER_TEXT" --arg proxy "$TRUST_PROXY" \
+    '[{name:"WALK_M_PER_MIN",value:$walk},{name:"DETOUR_FACTOR",value:$detour},{name:"BANNER_TEXT",value:$banner},{name:"TRUST_PROXY",value:$proxy}]'
+}
+
+# Find the public URL in the describe output without depending on its exact structure
+service_url() {
+  aws ecs describe-express-gateway-service --service-arn "$1" --output json 2>/dev/null \
+    | grep -oE '[a-zA-Z0-9.-]+\.ecs\.[a-z0-9-]+\.on\.aws' | head -n 1 || true
+}
+
+# Prints "https://<host>/" for a service, or a hint if the URL is not available yet
+service_url_text() {
+  local host
+  host="$(service_url "$1")"
+  if [[ -n "$host" ]]; then echo "https://$host/"; else echo "(not available yet, try deploy/status.sh in a minute)"; fi
+}
+
+# Fill __PLACEHOLDERS__ in a policy template and print the result
+render() {
+  sed -e "s|__ACCOUNT_ID__|$ACCOUNT_ID|g" -e "s|__REGION__|$AWS_REGION|g" \
+      -e "s|__APP_NAME__|$APP_NAME|g" -e "s|__GITHUB_REPO__|$GITHUB_REPO|g" \
+      -e "s|__EXEC_ROLE_ARN__|$EXEC_ROLE_ARN|g" -e "s|__INFRA_ROLE_ARN__|$INFRA_ROLE_ARN|g" "$1"
+}
+
+role_exists() { aws iam get-role --role-name "$1" >/dev/null 2>&1; }

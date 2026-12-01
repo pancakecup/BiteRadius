@@ -1,0 +1,41 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+BiteRadius: a map of central Toronto food spots. An Express server (`server/`) serves a static, no-build frontend (`site/`) plus a small read-only JSON API backed by SQLite. This folder is the **local-only** version; the AWS deployment (ECR + ECS Express Mode + GitHub Actions, `deploy/`, `.github/`) lives in a separate `biteradius.zip` package and is not here. Comments in the code still refer to that pipeline.
+
+## Commands
+
+Requires Node.js **22.13+** (uses the built-in `node:sqlite`, so there are no native modules). All npm commands run from `server/`.
+
+- Run: `./start.sh` (Git Bash/macOS/Linux) or `start.bat` (Windows). Installs deps on first run, then starts on http://localhost:8080.
+- Run directly: `cd server && npm start`
+- Rebuild the database: `cd server && npm run build-db` (or delete `server/data/biteradius.db` and restart; the server rebuilds it if missing)
+- Docker: `docker compose up --build` (same image as production; DB is built at image build time)
+- Env vars: `PORT`, `BANNER_TEXT`, `WALK_M_PER_MIN`, `DETOUR_FACTOR`, `IMAGE_TAG`, `DB_PATH`, plus for user spots `USER_STORE` (`sqlite` default, or `dynamodb`), `USER_DB_PATH`, `USER_TABLE`, `TRUST_PROXY` (set to `1` behind a load balancer)
+
+There is no test suite, linter, or frontend build step.
+
+## Architecture
+
+**Data flow:** `server/data/biteradius.sql` is the source of truth (schema + seed rows). `build-db.js` executes it into `biteradius.db`, which `server.js` opens **read-only**. The `.db` file is a build artifact: edit the `.sql`, never the `.db`. The server reads through the `v_locations` view (joins cuisine names) and maps snake_case columns to camelCase in `toSpot`.
+
+**API** (`server/server.js`): `GET /healthz`, `GET /api/config` (env-driven config; a 40-char SHA `IMAGE_TAG` is shortened to 7), `GET /api/locations` (all rows, no filtering), and the user-spot routes below. Everything else is static files from `site/`, then `404.html` (JSON 404 for `/api/*`).
+
+**User-curated spots** (design: `handoffs/BiteRadius_UserLocations_Handoff.md`): stored in a *separate, writable* database behind `server/user-store.js`, which has two adapters with the same async interface: SQLite (`server/data/user-locations.db`, default) and DynamoDB (`USER_STORE=dynamodb`, needs the AWS SDK packages installed; untested). Every row keys off one `ownerId` string. Identity is an anonymous `br_device` HttpOnly cookie, created on the first save; only `"d_" + sha256(token)` is stored. Routes: `GET /api/user-locations?include=mine,others`, `POST /api/user-locations` (JSON only, same-origin, rate-limited, max 50 per owner, coordinates must pass `insideArea`), `DELETE /api/user-locations/:id` (own rows only), `GET /api/name-suggestions?lat=&lng=` (spots within 75 m from mine, creator, others, in that order). `ownerId` is never sent to the browser. In Docker the user DB lives in `/app/userdata` (a compose volume); on ECS it must be DynamoDB because Fargate disks are ephemeral. `SITE_DIR` resolves to either `server/site` (Docker layout, where files are flattened into `/app`) or `../site` (repo layout), so keep both layouts working when moving files.
+
+**Frontend** (`site/`): plain scripts loaded in order via `<script>` tags, sharing globals (no modules, no bundler). Leaflet 1.9.4 comes from unpkg with SRI hashes.
+- `js/boundary.js` defines the service-area polygon `BOUNDARY` and `insideArea()`. It also exports via `module.exports` for Node use.
+- `js/app.js` sections: map setup (restricted to the boundary; uses CARTO tiles when opened via `file://` because OSM rejects requests without a Referer), three layer groups (`GROUPS`: creator / mine / others) toggled by the "Show on map" checkboxes (choices in `localStorage` `biteradius.layers.v1`; the results list follows them), click-to-pin, reverse geocoding (Nominatim), the pin lookup card (server name suggestions plus Overpass with endpoint fallback, timeout, cache, and `seq` counters that discard stale responses), user spots (add form, cards, delete), and creator spots from `/api/locations`.
+- **User spots:** saved through `/api/user-locations`. Marks from the older localStorage-only version (`biteradius.userMarks.v1`) are migrated once as private spots by `migrateLegacyMarks`. "Copy SQL" (`markToSql`) on one of your spots still generates an `INSERT` for `biteradius.sql`, which is how a spot joins the creator's picks.
+
+**Invariants that are duplicated, so change them together:**
+- Service-area bounds: the `latitude`/`longitude` `CHECK` constraints in `biteradius.sql` match the extremes of `BOUNDARY` in `boundary.js`.
+- Cuisine list: the `cuisines` seed in `biteradius.sql` and the `CUISINES` array in `app.js` (the server validates user spots against the SQL table).
+- Price levels `$`, `$$`, `$$$`: the SQL `CHECK`, `PRICE_LEVELS` in `app.js`, and `PRICE_LEVELS` plus the `user_locations` `CHECK` on the server.
+- Spot source `curated` / `community`: the SQL `source` `CHECK`, `toSpot` in `server.js`, and `SOURCE_TAGS` / `markToSql` in `app.js`. User spots add two more kinds, `mine` and `others`, which map to layer groups through `KIND_GROUP` in `app.js`.
+- Dish photos: the `dish_image` column holds paths like `images/dishes/<name>.jpg` relative to `site/`.
+
+`.dockerignore` excludes `*.md` and `server/data/*.db` (plus `-wal`/`-shm`), so docs and local DBs, including `user-locations.db`, never reach the image. When adding a server file, add it to the runtime `COPY` line in the `Dockerfile`.

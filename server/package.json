@@ -1,0 +1,14 @@
+{
+  "name": "biteradius",
+  "version": "1.0.0",
+  "private": true,
+  "main": "server.js",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "build-db": "node build-db.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
