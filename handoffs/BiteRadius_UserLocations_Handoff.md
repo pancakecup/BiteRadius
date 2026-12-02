@@ -51,7 +51,7 @@ Date of session: Monday, November 30, 2026. Presentation weeks: August 6, 2026 (
 | Identity, phase 2 (optional) | **Amazon Cognito Hosted UI**, authorization code + PKCE public client, verify ID token with `aws-jwt-verify`, `ownerId = "u_" + sub` | Cognito handles passwords, email verification, Google/SSO. Strengthens rubric items 3 and 4. |
 | Data model rule | Everything keys off a single `ownerId` string | Identity source can change later without touching data |
 | Separate database | Creator spots stay in `biteradius.sql` (SQLite). User spots live only in DynamoDB. | Matches requirement 3 |
-| Name suggestions | Server-side endpoint searching all three sources | Works even when a map layer is unchecked, and finally surfaces the fictional test restaurants (Overpass never will) |
+| Name suggestions | Server-side endpoint searching all three sources | Works even when a map layer is unchecked, and surfaces the creator's spots, which Overpass may not know |
 
 Known downside of phase 1: clearing cookies or switching devices loses access to "my spots". The UI must say
 "Saved on this device. Sign in to keep it everywhere."
@@ -318,8 +318,8 @@ Use a haversine helper copied from `app.js` (`distanceM`). Validate `lat`/`lng` 
 The user-locations feature is new and is not in `BiteRadius_Function_Handoff.md`. Suggested new IDs:
 U1 add spot, U2 device-cookie identity, U3 separate user table, U4 layer checkboxes (creator / mine / others), U5 name suggestions on pin drop,
 U6 delete own spot, U7 optional Cognito sign-in. The earlier open items still apply: F3 to F11 (radius, distances, ranking, result cards,
-filters, use-my-location, empty state), the Overpass reliability question, confirming the `server.js` cache-header change, and replacing the test data
-with real restaurants and photos.
+filters, use-my-location, empty state), the Overpass reliability question, confirming the `server.js` cache-header change, and adding real dish photos (the test data was
+removed on December 1, 2026).
 
 ## 11. Offered next steps
 

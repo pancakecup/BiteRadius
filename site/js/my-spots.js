@@ -5,13 +5,28 @@
 //           there is no sign-in; clearing cookies or switching browsers loses access to them.
 // "Others": spots other users shared and the team approved (who added them is never sent).
 // "Copy SQL" still turns one of my spots into an INSERT for server/data/biteradius.sql, which is
-// how a spot joins the creator's picks.
+// how a spot joins the creator's picks. It only shows in admin mode (see ADMIN_MODE).
 // Same list as the cuisines table in server/data/biteradius.sql (the server checks against it)
 const CUISINES = ["Japanese", "Chinese", "Korean", "Thai", "Vietnamese", "Indian", "Italian", "Mexican",
   "Middle Eastern", "Caribbean", "Greek", "Burgers", "Pizza", "Cafe/Bakery", "Vegetarian/Vegan",
   "Bar", "Sandwich", "Dessert", "Boba", "Fish (Cooked)", "Fish (Raw)", "Other"];
 const PRICE_LEVELS = ["$", "$$", "$$$"];
 const LEGACY_MARKS_KEY = "biteradius.userMarks.v1"; // browser-only marks from before the server store
+
+// Admin mode shows maintainer tools (Copy SQL). Turn it on with ?admin=1 and off with ?admin=0;
+// the choice is kept in localStorage because applySharedView strips the query string.
+// It only hides UI, it is not access control: the SQL holds nothing the user doesn't already have.
+const ADMIN_KEY = "biteradius.admin.v1";
+const ADMIN_MODE = (() => {
+  const flag = new URLSearchParams(location.search).get("admin");
+  try {
+    if (flag === "1") localStorage.setItem(ADMIN_KEY, "1");
+    else if (flag === "0") localStorage.removeItem(ADMIN_KEY);
+    return localStorage.getItem(ADMIN_KEY) === "1";
+  } catch {
+    return flag === "1"; // storage blocked: only for this page load
+  }
+})();
 
 let mySpots = [];
 let otherSpots = [];
@@ -197,28 +212,30 @@ function userSpotCard(spot, kind) {
   error.setAttribute("role", "alert");
 
   const actions = el("div", "mark-actions");
-  const copy = el("button", "mark-btn primary", "Copy SQL");
-  copy.type = "button";
-  copy.title = "An INSERT for server/data/biteradius.sql, to add this spot to the team's picks";
-  copy.addEventListener("click", async () => {
-    const sql = markToSql(spot);
-    if (await copyText(sql)) {
-      copy.textContent = "Copied";
-      setTimeout(() => { copy.textContent = "Copy SQL"; }, 1500);
-    } else if (!box.querySelector(".mark-sql")) {
-      // Clipboard blocked: show the SQL selected so it can be copied by hand
-      const ta = document.createElement("textarea");
-      ta.className = "mark-sql";
-      ta.readOnly = true;
-      ta.value = sql;
-      box.appendChild(ta);
-      ta.select();
-    }
-  });
+  if (ADMIN_MODE) {
+    const copy = el("button", "mark-btn primary", "Copy SQL");
+    copy.type = "button";
+    copy.title = "An INSERT for server/data/biteradius.sql, to add this spot to the team's picks";
+    copy.addEventListener("click", async () => {
+      const sql = markToSql(spot);
+      if (await copyText(sql)) {
+        copy.textContent = "Copied";
+        setTimeout(() => { copy.textContent = "Copy SQL"; }, 1500);
+      } else if (!box.querySelector(".mark-sql")) {
+        // Clipboard blocked: show the SQL selected so it can be copied by hand
+        const ta = document.createElement("textarea");
+        ta.className = "mark-sql";
+        ta.readOnly = true;
+        ta.value = sql;
+        box.appendChild(ta);
+        ta.select();
+      }
+    });
+    actions.appendChild(copy);
+  }
   const remove = el("button", "mark-btn danger", "Remove");
   remove.type = "button";
   onPress(remove, () => removeMySpot(spot, remove, error));
-  actions.appendChild(copy);
   actions.appendChild(remove);
   box.appendChild(actions);
   box.appendChild(error);

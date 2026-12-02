@@ -5,6 +5,7 @@ const path = require("path");
 const { DatabaseSync } = require("node:sqlite");
 const { buildDb } = require("./build-db");
 const { createUserStore } = require("./user-store");
+const { samePlace } = require("./same-place");
 
 const app = express();
 // Behind a load balancer (AWS), set TRUST_PROXY=1 so req.secure and req.ip use X-Forwarded-*.
@@ -231,6 +232,14 @@ function shapeUserSpot(r, source) {
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
+// Other users' spots that repeat a curated spot are left out, so the map shows the place once.
+// The owner still sees theirs under "mine". The curated database is read-only, so read it once.
+let curatedForMatching;
+function withoutCuratedRepeats(others) {
+  curatedForMatching ??= listLocations.all().map(toSpot);
+  return others.filter(r => !curatedForMatching.some(c => samePlace(r, c)));
+}
+
 app.use("/api/user-locations", identify);
 app.use("/api/name-suggestions", identify);
 
@@ -239,7 +248,7 @@ app.get("/api/user-locations", readLimit, wrap(async (req, res) => {
   const include = new Set(String(req.query.include || "mine,others").split(","));
   const [mine, others] = await Promise.all([
     include.has("mine") && req.ownerId ? userStore.listMine(req.ownerId) : [],
-    include.has("others") ? userStore.listOthers(req.ownerId) : []
+    include.has("others") ? userStore.listOthers(req.ownerId).then(withoutCuratedRepeats) : []
   ]);
   res.set("Cache-Control", "no-store");
   res.json({
@@ -294,7 +303,7 @@ app.get("/api/name-suggestions", readLimit, wrap(async (req, res) => {
   }
   const [mine, others] = await Promise.all([
     req.ownerId ? userStore.listMine(req.ownerId) : [],
-    userStore.listOthers(req.ownerId)
+    userStore.listOthers(req.ownerId).then(withoutCuratedRepeats)
   ]);
   const candidates = [
     ...mine.map(r => shapeUserSpot(r, "mine")),

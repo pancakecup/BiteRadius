@@ -837,7 +837,6 @@ VALUES
      'https://www.google.com/maps/place/Marq''s+Chicago+Beef/data=!4m2!3m1!1s0x882b355b19478211:0xf77efce7dd7b546',
      NULL, 'curated');
 
-
 -- Brown Donkatsu - DOWNTOWN
 -- Several branches: pick the one you saved and copy its latitude, longitude, address, neighbourhood.
 --   43.65561, -79.38486, '138 Dundas Street West', 'Downtown',

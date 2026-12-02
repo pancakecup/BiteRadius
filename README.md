@@ -200,7 +200,9 @@ request. A broken SQL file fails the build before anything ships.
 **One spot at a time**
 
 - Add an `INSERT` to the SQL file. Coordinates must fall inside the service area (the database rejects others).
-- To promote a user spot, use **Copy SQL** on it and paste the result into the SQL file.
+- To promote a user spot, use **Copy SQL** on it and paste the result into the SQL file. The button
+  shows only in admin mode: open the site once with `?admin=1` (the browser remembers it; `?admin=0`
+  turns it off).
 - Put dish photos under `site/images/dishes/` and set `dish_image` to the matching path. A spot
   without a photo shows a cuisine icon.
 - `visited` is also set in the SQL file.

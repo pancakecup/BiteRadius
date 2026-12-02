@@ -1,4 +1,4 @@
--- BiteRadius TEST database (SQLite): schema + 5 sample locations
+-- BiteRadius database (SQLite): schema + food spots
 -- Run with: sqlite3 biteradius.db < biteradius.sql
 
 PRAGMA foreign_keys = ON;
@@ -50,7 +50,10 @@ CREATE TABLE IF NOT EXISTS locations (
 
     created_at      TEXT    NOT NULL DEFAULT (datetime('now')),
 
-    -- No accidental duplicates at the same spot
+    -- No accidental duplicates at the same spot. test/same-place.test.js also fails on a repeated
+    -- Google place ID, or on rows within 30 m whose names share a word. If two such rows really
+    -- are different places, add a line anywhere in this file:
+    --   -- not-a-duplicate: Name A | Name B
     UNIQUE (name, latitude, longitude)
 );
 
@@ -67,53 +70,6 @@ SELECT
     l.signature_dish, l.dish_image, l.rating, l.maps_url, l.notes, l.source
 FROM locations l
 JOIN cuisines c ON c.cuisine_id = l.cuisine_id;
-
--- ---------- TEST DATA: 5 fictional spots (names are placeholders; coordinates are approximate neighbourhood locations inside the service area) ----------
-INSERT INTO locations
-    (name, cuisine_id, latitude, longitude, address, neighbourhood,
-     price_level, visited, signature_dish, dish_image, rating, maps_url)
-VALUES
-    ('Test Ramen House',
-     (SELECT cuisine_id FROM cuisines WHERE name = 'Japanese'),
-     43.6544, -79.4007, '1 Test St', 'Kensington Market',
-     '$$', 1, 'Tonkotsu ramen', 'images/dishes/tonkotsu-ramen.jpg', 4.6,
-     'https://www.google.com/maps/search/?api=1&query=Test+Ramen+House+Toronto'),
-
-    ('Test Taqueria',
-     (SELECT cuisine_id FROM cuisines WHERE name = 'Mexican'),
-     43.6489, -79.3965, '2 Test Ave', 'Queen West',
-     '$', 0, 'Al pastor tacos', 'images/dishes/al-pastor-tacos.jpg', 4.4,
-     'https://www.google.com/maps/search/?api=1&query=Test+Taqueria+Toronto'),
-
-    ('Test Trattoria',
-     (SELECT cuisine_id FROM cuisines WHERE name = 'Italian'),
-     43.6650, -79.3920, '3 Test Rd', 'Yorkville',
-     '$$$', 0, 'Cacio e pepe', 'images/dishes/cacio-e-pepe.jpg', 4.7,
-     'https://www.google.com/maps/search/?api=1&query=Test+Trattoria+Toronto'),
-
-    ('Test Pho Palace',
-     (SELECT cuisine_id FROM cuisines WHERE name = 'Vietnamese'),
-     43.6529, -79.3980, '4 Test Blvd', 'Chinatown',
-     '$', 1, 'Beef pho', 'images/dishes/beef-pho.jpg', 4.5,
-     'https://www.google.com/maps/search/?api=1&query=Test+Pho+Palace+Toronto'),
-
-    ('Test Bakery',
-     (SELECT cuisine_id FROM cuisines WHERE name = 'Cafe/Bakery'),
-     43.6490, -79.3700, '5 Test Lane', 'St. Lawrence',
-     '$$', 0, 'Almond croissant', 'images/dishes/almond-croissant.jpg', 4.3,
-     'https://www.google.com/maps/search/?api=1&query=Test+Bakery+Toronto');
-
--- ---------- TEST DATA: 1 fictional community submission (source = 'community') ----------
-INSERT INTO locations
-    (name, cuisine_id, latitude, longitude, address, neighbourhood,
-     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
-VALUES
-    ('Test Dumpling Bar',
-     (SELECT cuisine_id FROM cuisines WHERE name = 'Chinese'),
-     43.6560, -79.3950, '6 Test Way', 'Grange Park',
-     '$', 0, 'Pork and chive dumplings', NULL, NULL,
-     'https://www.google.com/maps/search/?api=1&query=Test+Dumpling+Bar+Toronto',
-     'Cash only. Submitted by a user, not yet visited by the BiteRadius team.', 'community');
 
 -- ---------- Team picks imported from admin_data/spots.sql ----------
 -- Location data (c) OpenStreetMap contributors, ODbL.
@@ -184,9 +140,6 @@ VALUES
     ('555 Boat Noodles - Thai Mart', (SELECT cuisine_id FROM cuisines WHERE name = 'Thai'),
      43.66306, -79.38413, '2 Grosvenor Street', 'Bay-Cloverhill',
      '$$', 'https://www.google.com/maps/place/555+Boat+Noodles+-+Thai+Mart/data=!4m2!3m1!1s0x882b35e6df04af33:0x386c184c17929e12', NULL),
-    ('Thai Mart Toronto', (SELECT cuisine_id FROM cuisines WHERE name = 'Other'),
-     43.66312, -79.38400, 'Grosvenor Street', 'Bay-Cloverhill',
-     '$$', 'https://www.google.com/maps/place/Thai+Mart+Toronto/data=!4m2!3m1!1s0x882b35befaea2ee1:0xe9406cc0ef4a4d7b', NULL),
     ('Beach Hill Smokehouse Downtown', (SELECT cuisine_id FROM cuisines WHERE name = 'Other'),
      43.66610, -79.38536, '620 Yonge Street', 'Church-Wellesley',
      '$$', 'https://www.google.com/maps/place/Beach+Hill+Smokehouse+Downtown/data=!4m2!3m1!1s0x882b356580377ed1:0x54696c9209829563', NULL),
@@ -561,7 +514,7 @@ VALUES
      NULL, 'curated');
 
 -- Saku Edward Toronto
--- Matched to OpenStreetMap 'Saku'. The 'SAKU (sushi & taco)' row may be this same branch.
+-- Matched to OpenStreetMap 'Saku'. Not the same place as 'SAKU (sushi & taco)' on Queen St W.
 -- Location from the cached OpenStreetMap results.
 INSERT INTO locations
     (name, cuisine_id, latitude, longitude, address, neighbourhood,
