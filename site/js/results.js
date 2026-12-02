@@ -363,7 +363,7 @@ function resultCard(entry, withDistance, rank, outside = false) {
     body.appendChild(el("p", "result-note", "Shared by another user. Details not verified."));
   } else {
     body.appendChild(el("p", "result-visit",
-      s.visited ? `Visited${s.visitedOn ? " on " + s.visitedOn : ""}` : "Not visited yet"));
+      s.visited ? "Visited" : "Not visited yet"));
     if (s.notes) body.appendChild(el("p", "result-note", s.notes));
   }
 

@@ -31,7 +31,7 @@ const db = new DatabaseSync(DB_PATH, { readOnly: true });
 
 const listLocations = db.prepare(`
   SELECT location_id, name, cuisine, latitude, longitude, address, neighbourhood,
-         price_level, visited, visited_on, signature_dish, dish_image, rating, maps_url,
+         price_level, visited, signature_dish, dish_image, rating, maps_url,
          notes, source
   FROM v_locations
   ORDER BY location_id
@@ -47,7 +47,6 @@ const toSpot = r => ({
   neighbourhood: r.neighbourhood,
   priceLevel: r.price_level,
   visited: r.visited === 1,
-  visitedOn: r.visited_on,
   signatureDish: r.signature_dish,
   dishImage: r.dish_image,
   rating: r.rating,
