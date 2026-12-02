@@ -4,12 +4,12 @@ This file replaces the older `BiteRadius_Container_Handoff.md`, which is out of 
 ## Key decisions (current)
 - **Hosting:** Docker image in a private Amazon ECR repo, run on **Amazon ECS Express Mode** (Fargate + HTTPS load balancer). AWS App Runner closed to new customers on April 30, 2026, so it is no longer used.
 - **CI/CD:** GitHub Actions with OIDC (no stored AWS keys). Push to `main` builds the image, pushes `:<commit SHA>` and `:latest` to ECR, and updates the service to the SHA image.
-- **Database:** SQLite built from `server/data/biteradius.sql` at image build time, using Node's built-in `node:sqlite` (Node 22.13+; no native modules). Read-only at runtime. Currently holds 5 TEST locations.
+- **Database:** SQLite built from `server/data/biteradius.sql` at image build time, using Node's built-in `node:sqlite` (Node 22.13+; no native modules). Read-only at runtime. The 5 TEST locations were removed on December 1, 2026; it now holds real spots only.
 - **App:** Node/Express (`/healthz`, `/api/config`, `/api/locations`) serving a Leaflet map. Pins show the price level ($, $$, $$$); a check mark means visited. Popups show dish photo, cuisine, signature dish, rating and a Google Maps link.
 - **Config demo:** `BANNER_TEXT`, `DETOUR_FACTOR`, `WALK_M_PER_MIN` are environment variables changed with `deploy/set-config.sh`.
 - **Rollouts** use a canary: allow about 6 to 8 minutes from push to 100% traffic.
 - **Tested** in a sandbox (server, front end in jsdom, scripts against a mocked `aws`). **Not tested:** `docker build` and real AWS calls.
-- Dish images in `site/images/dishes/` are generated placeholders (binary files, not included here).
+- `site/images/dishes/` is empty: the placeholder dish images were removed on December 1, 2026.
 
 ## File index
 - `README.md`
@@ -68,10 +68,10 @@ biteradius/
 ├── server/
 │   ├── server.js               Express: /healthz, /api/config, /api/locations, static site
 │   ├── build-db.js             builds the SQLite file from data/biteradius.sql (Node's built-in SQLite)
-│   ├── data/biteradius.sql     schema + 5 TEST locations (edit this to add real spots)
+│   ├── data/biteradius.sql     schema + food spots (edit this to add spots)
 │   └── package.json + package-lock.json
 ├── site/                       front end (HTML, CSS, JS, Leaflet map, pins, popups, 404 page)
-│   └── images/dishes/          placeholder dish photos (replace with real ones)
+│   └── images/dishes/          dish photos (empty for now)
 └── deploy/                     AWS scripts and IAM policy templates (see below)
 ```
 
@@ -525,7 +525,7 @@ try {
 ## `server/data/biteradius.sql`
 
 ~~~~sql
--- BiteRadius TEST database (SQLite): schema + 5 sample locations
+-- BiteRadius database (SQLite): schema + food spots
 -- Run with: sqlite3 biteradius.db < biteradius.sql
 
 PRAGMA foreign_keys = ON;
@@ -593,40 +593,8 @@ SELECT
 FROM locations l
 JOIN cuisines c ON c.cuisine_id = l.cuisine_id;
 
--- ---------- TEST DATA: 5 fictional spots (names are placeholders; coordinates are approximate neighbourhood locations inside the service area) ----------
-INSERT OR IGNORE INTO locations
-    (name, cuisine_id, latitude, longitude, address, neighbourhood,
-     price_level, visited, visited_on, signature_dish, dish_image, rating, maps_url)
-VALUES
-    ('Test Ramen House',
-     (SELECT cuisine_id FROM cuisines WHERE name = 'Japanese'),
-     43.6544, -79.4007, '1 Test St', 'Kensington Market',
-     '$$', 1, '2026-11-20', 'Tonkotsu ramen', 'images/dishes/tonkotsu-ramen.jpg', 4.6,
-     'https://www.google.com/maps/search/?api=1&query=Test+Ramen+House+Toronto'),
-
-    ('Test Taqueria',
-     (SELECT cuisine_id FROM cuisines WHERE name = 'Mexican'),
-     43.6489, -79.3965, '2 Test Ave', 'Queen West',
-     '$', 0, NULL, 'Al pastor tacos', 'images/dishes/al-pastor-tacos.jpg', 4.4,
-     'https://www.google.com/maps/search/?api=1&query=Test+Taqueria+Toronto'),
-
-    ('Test Trattoria',
-     (SELECT cuisine_id FROM cuisines WHERE name = 'Italian'),
-     43.6650, -79.3920, '3 Test Rd', 'Yorkville',
-     '$$$', 0, NULL, 'Cacio e pepe', 'images/dishes/cacio-e-pepe.jpg', 4.7,
-     'https://www.google.com/maps/search/?api=1&query=Test+Trattoria+Toronto'),
-
-    ('Test Pho Palace',
-     (SELECT cuisine_id FROM cuisines WHERE name = 'Vietnamese'),
-     43.6529, -79.3980, '4 Test Blvd', 'Chinatown',
-     '$', 1, '2026-11-24', 'Beef pho', 'images/dishes/beef-pho.jpg', 4.5,
-     'https://www.google.com/maps/search/?api=1&query=Test+Pho+Palace+Toronto'),
-
-    ('Test Bakery',
-     (SELECT cuisine_id FROM cuisines WHERE name = 'Cafe/Bakery'),
-     43.6490, -79.3700, '5 Test Lane', 'St. Lawrence',
-     '$$', 0, NULL, 'Almond croissant', 'images/dishes/almond-croissant.jpg', 4.3,
-     'https://www.google.com/maps/search/?api=1&query=Test+Bakery+Toronto');
+-- (The 5 fictional TEST rows that stood here were removed on December 1, 2026.
+--  The real spots are in server/data/biteradius.sql.)
 ~~~~
 
 ---

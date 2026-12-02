@@ -68,7 +68,8 @@ pasting it.
 4. **Check the settings on AWS (audit issue 4).** Every deploy, rollback and `set-config.sh` now sends the image,
    all settings and the task role. Confirm with `deploy/status.sh` after a deploy. Two side effects: live
    `set-config.sh` changes last only until the next deploy, and images built before this change cannot be rolled back to.
-5. **Replace the test data.** All 6 spots in `biteradius.sql` are fictional, and the dish photos are placeholders.
+5. ~~**Replace the test data.**~~ Done on December 1, 2026: the 6 fictional spots and the placeholder dish photos
+   were removed. Real dish photos are still to add.
 6. **Approve shared spots.** Written, not yet tried on AWS: a shared spot is visible only to its owner until a team
    member approves it (see "Approving shared spots" in `README.md`). At most 100 can wait. A flood can still fill the
    queue and block new sharing until someone deletes the junk. Fill in the names; both need AWS console access:

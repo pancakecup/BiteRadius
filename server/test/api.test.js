@@ -82,6 +82,24 @@ test("shows a shared spot to others only once approved, without saying who added
   assert.strictEqual((await save(spot, { cookie })).status, 409); // duplicate
 });
 
+test("hides another user's spot that repeats a curated spot, but its owner still sees it", async () => {
+  // 'Matcha Haus' is a curated spot at 324 Bathurst St
+  const at = { lat: 43.65160, lng: -79.40590 };
+  const res = await save({ ...spot, ...at, name: "Matcha Haus Bathurst", cuisine: "Cafe/Bakery",
+                           visibility: "public" });
+  assert.strictEqual(res.status, 201);
+  const cookie = cookieOf(res);
+  const { location } = await res.json();
+  approve(location.id);
+
+  assert.ok((await list(cookie)).mine.some(s => s.id === location.id));
+  assert.ok(!(await list()).others.some(s => s.id === location.id));
+  const names = (await (await fetch(`${base}/api/name-suggestions?lat=${at.lat}&lng=${at.lng}`))
+    .json()).suggestions.map(s => s.name);
+  assert.ok(names.includes("Matcha Haus"));
+  assert.ok(!names.includes("Matcha Haus Bathurst"));
+});
+
 test("keeps a spot private unless sharing is asked for, even if approved", async () => {
   const res = await save({ ...spot, name: "Secret" });
   const { location } = await res.json();

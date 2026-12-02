@@ -16,10 +16,10 @@ function spotIcon(spot, rank = 0, near = false) {
 
 // Stand-in picture for a spot without a photo, by cuisine
 const CUISINE_ICONS = {
-  "Japanese": "🍜", "Chinese": "🥟", "Korean": "🍲", "Thai": "🍛", "Vietnamese": "🍜",
-  "Indian": "🍛", "Italian": "🍝", "Mexican": "🌮", "Middle Eastern": "🥙", "Caribbean": "🍗",
+  "Japanese": "🍜", "Chinese": "🥟", "Korean": "🍲", "Thai": "🍛", "Vietnamese": "🥖",
+  "Indian": "🌶️", "Italian": "🍝", "Mexican": "🌮", "Middle Eastern": "🥙", "Caribbean": "🍗",
   "Greek": "🥗", "Burgers": "🍔", "Pizza": "🍕", "Cafe/Bakery": "🥐", "Vegetarian/Vegan": "🥦",
-  "Bar": "🍺", "Sandwich": "🥪", "Dessert": "🍰", "Boba": "🧋", "Fish (Cooked)": "🐟",
+  "Bar": "🍺", "Sandwich": "🥪", "Dessert": "🍰", "Boba": "🍵", "Fish (Cooked)": "🐟",
   "Fish (Raw)": "🍣", "Other": "🍽️"
 };
 
