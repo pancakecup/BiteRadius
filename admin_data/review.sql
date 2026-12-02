@@ -21,7 +21,7 @@ VALUES
     ("Vilda''s",
      (SELECT cuisine_id FROM cuisines WHERE name = "Sandwich"),
      43.64698, -79.42358, "209 Dovercourt Rd", 'Trinity-Bellwoods',
-     "$", 0, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
+     "$", 0, "Ceaseroni", TODO_DISH_IMAGE, TODO_RATING,
      "https://www.google.com/maps/place/Vilda's/data=!4m2!3m1!1s0x882b35ba67993397:0xbc9646e83059a6b4",
      NULL, 'curated');
 
@@ -36,7 +36,7 @@ VALUES
     ('Forno Cultura',
      (SELECT cuisine_id FROM cuisines WHERE name = "Cafe/Bakery"),
      43.64418, -79.40072, '609 King Street Wes', 'King West',
-     "$", 0, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
+     "$", 0, "Affogato", TODO_DISH_IMAGE, TODO_RATING,
      'https://www.google.com/maps/place/Forno+Cultura/data=!4m2!3m1!1s0x882b3532f9fc0035:0x84be14c5d58219ce',
      NULL, 'curated');
 
@@ -51,18 +51,6 @@ VALUES
      43.64414, -79.41969, "1024 Queen St W", 'West Queen West',
      "$", 0, "Espresso Tonic", TODO_DISH_IMAGE, TODO_RATING,
      'https://www.google.com/maps/place/Kafe+Coffee+Inc/data=!4m2!3m1!1s0x882b3500120d9597:0x235a4ffd7f0d17c6',
-     NULL, 'curated');
-
--- Sinaloa Factory Kensington
-INSERT INTO locations
-    (name, cuisine_id, latitude, longitude, address, neighbourhood,
-     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
-VALUES
-    ('Sinaloa Factory Kensington',
-     (SELECT cuisine_id FROM cuisines WHERE name = "Mexican"),
-     43.65337, -79.40124, "181 Augusta Ave", "Kensington",
-     "$$", 0, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
-     'https://www.google.com/maps/place/Sinaloa+Factory+Kensington/data=!4m2!3m1!1s0x882b351c3c7fcd89:0xda6f5ae86153d9c2',
      NULL, 'curated');
 
 -- Venerica Meats Grill
@@ -271,7 +259,7 @@ INSERT INTO locations
      price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
 VALUES
     ('Saku Edward Toronto',
-     (SELECT cuisine_id FROM cuisines WHERE name = TODO_CUISINE),
+     (SELECT cuisine_id FROM cuisines WHERE name = "Japanese"),
      43.65692, -79.38229, '22 Edward Street', 'Downtown',
      "$$", 0, "Tokujyo Rosu Katsu", TODO_DISH_IMAGE, TODO_RATING,
      'https://www.google.com/maps/place/Saku+Edward+Toronto/data=!4m2!3m1!1s0x882b359ed0491ed1:0x344d01bb64841cd7',
@@ -451,7 +439,7 @@ INSERT INTO locations
      price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
 VALUES
     ('Maki Mart',
-     (SELECT cuisine_id FROM cuisines WHERE name = TODO_CUISINE),
+     (SELECT cuisine_id FROM cuisines WHERE name = "Japanese"),
      43.65485, -79.38735, '205 Dundas Street West', 'Downtown',
      "$$", 1, "Unagi Roll", TODO_DISH_IMAGE, TODO_RATING,
      'https://www.google.com/maps/place/Maki+Mart/data=!4m2!3m1!1s0x882b357e28ee03ab:0x491f022574a57c2c',
@@ -463,7 +451,7 @@ INSERT INTO locations
      price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
 VALUES
     ('Oroshi Fish Co.',
-     (SELECT cuisine_id FROM cuisines WHERE name = TODO_CUISINE),
+     (SELECT cuisine_id FROM cuisines WHERE name = "Fish (Raw)"),
      43.65359, -79.42739, "962 College St", 'Dufferin Grove',
      "$$$", 0, "Tuna Taku Maki", TODO_DISH_IMAGE, TODO_RATING,
      'https://www.google.com/maps/place/Oroshi+Fish+Co./data=!4m2!3m1!1s0x882b3501a42674e1:0xcbffb394aee8c46d',
@@ -514,7 +502,7 @@ INSERT INTO locations
      price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
 VALUES
     ('GOCHU LIBRE KANTINA',
-     (SELECT cuisine_id FROM cuisines WHERE name = TODO_CUISINE),
+     (SELECT cuisine_id FROM cuisines WHERE name = "Other"),
      43.66263, -79.42213, "815 Bloor St W", 'Koreatown',
      "$$$", 0, "Ramen Cup", TODO_DISH_IMAGE, TODO_RATING,
      'https://www.google.com/maps/place/GOCHU+LIBRE+KANTINA/data=!4m2!3m1!1s0x882b35cdf118e5a9:0xe851f0c280a964fa',
@@ -638,31 +626,6 @@ VALUES
      "$", 1, "Sticky Rice Scented Lemon Tea", TODO_DISH_IMAGE, TODO_RATING,
      'https://www.google.com/maps/place/%E5%A4%A7%E6%9F%A0%E5%88%B6%E8%8C%B6Sense+Maker(DT)/data=!4m2!3m1!1s0x882b352db337c09f:0x1199532efc0b4cc0',
      NULL, 'curated');
--- Bakerrae - Modern Filipino Bakery
--- Cuisine 'Cafe/Bakery' is a guess from the name.
-INSERT INTO locations
-    (name, cuisine_id, latitude, longitude, address, neighbourhood,
-     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
-VALUES
-    ('Bakerrae - Modern Filipino Bakery',
-     (SELECT cuisine_id FROM cuisines WHERE name = 'Cafe/Bakery'),
-     TODO_LATITUDE, TODO_LONGITUDE, "326 Broadview Ave", TODO_NEIGHBOURHOOD,
-     "$", 0, "Calamansi Espresso Tonic", TODO_DISH_IMAGE, TODO_RATING,
-     'https://www.google.com/maps/place/Bakerrae+-+Modern+Filipino+Bakery/data=!4m2!3m1!1s0x89d4cb00755e82a3:0x7265c6c01758ee93',
-     NULL, 'curated');
-
--- Trinacria Espresso Italiano
--- Cuisine 'Cafe/Bakery' is a guess from the name.
-INSERT INTO locations
-    (name, cuisine_id, latitude, longitude, address, neighbourhood,
-     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
-VALUES
-    ('Trinacria Espresso Italiano',
-     (SELECT cuisine_id FROM cuisines WHERE name = 'Cafe/Bakery'),
-     TODO_LATITUDE, TODO_LONGITUDE, "374 Danforth Ave", TODO_NEIGHBOURHOOD,
-     "$", 0, "Canolli", TODO_DISH_IMAGE, TODO_RATING,
-     'https://www.google.com/maps/place/Trinacria+Espresso+Italiano/data=!4m2!3m1!1s0x89d4cd7fe31491bf:0x4b0e7b5726f96dd0',
-     NULL, 'curated');
 
 -- Rose's Viet Subs
 -- Cuisine 'Vietnamese' is a guess from the name.
@@ -751,7 +714,7 @@ VALUES
     ('APO FOOD',
      (SELECT cuisine_id FROM cuisines WHERE name = "Other"),
      43.67115, -79.37494, '29 Howard Street', 'Downtown',
-     "$$", 0, TODO_DISH, TODO_DISH_IMAGE, TODO_RATING,
+     "$", 0, "KareKare", TODO_DISH_IMAGE, TODO_RATING,
      'https://www.google.com/maps/place/APO+FOOD/data=!4m2!3m1!1s0x882b2f8457ecc915:0x3f3f89318bee6bab',
      NULL, 'curated');
 
@@ -769,19 +732,6 @@ VALUES
      'https://www.google.com/maps/place/Adega+Restaurante/data=!4m2!3m1!1s0x882b34ca5faee159:0x9767364296f32ad0',
      NULL, 'curated');
 
--- Aisle 3 Bar
--- Cuisine 'Bar' is a guess from the name.
-INSERT INTO locations
-    (name, cuisine_id, latitude, longitude, address, neighbourhood,
-     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
-VALUES
-    ('Aisle 3 Bar',
-     (SELECT cuisine_id FROM cuisines WHERE name = 'Bar'),
-     TODO_LATITUDE, TODO_LONGITUDE, "2535 Dundas St W", TODO_NEIGHBOURHOOD,
-     "$$", 0, "Hamachi Ceviche", TODO_DISH_IMAGE, TODO_RATING,
-     'https://www.google.com/maps/place/Aisle+3+Bar/data=!4m2!3m1!1s0x882b359719740533:0x959b735db740b6a2',
-     NULL, 'curated');
-
 -- Pennies
 -- Several branches: pick the one you saved and copy its latitude, longitude, address, neighbourhood.
 --   43.64328, -79.41211, '127 Strachan Avenue', 'West Queen West',
@@ -791,7 +741,7 @@ INSERT INTO locations
      price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
 VALUES
     ('Pennies',
-     (SELECT cuisine_id FROM cuisines WHERE name = TODO_CUISINE),
+     (SELECT cuisine_id FROM cuisines WHERE name = "Bar"),
      43.65496, -79.41685, '667 College Street', 'Little Italy',
      "$$", 0, "Elote Tater Tots", TODO_DISH_IMAGE, TODO_RATING,
      'https://www.google.com/maps/place/Pennies/data=!4m2!3m1!1s0x882b350074ab1aef:0x1d70181b7568964',
@@ -872,18 +822,6 @@ VALUES
      43.65276, -79.40164, "152 Augusta Ave", 'Kensington Market',
      "$$", 0, "Chilaquiles Verdes", TODO_DISH_IMAGE, TODO_RATING,
      'https://www.google.com/maps/place/Casa+Morales/data=!4m2!3m1!1s0x882b35001a9e35a9:0xb26b3c416f36ea2d',
-     NULL, 'curated');
-
--- La Salumeria
-INSERT INTO locations
-    (name, cuisine_id, latitude, longitude, address, neighbourhood,
-     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
-VALUES
-    ('La Salumeria',
-     (SELECT cuisine_id FROM cuisines WHERE name = "Sandwich"),
-     TODO_LATITUDE, TODO_LONGITUDE, "2021 Yonge St", TODO_NEIGHBOURHOOD,
-     "$", 0, "House Special", TODO_DISH_IMAGE, TODO_RATING,
-     'https://www.google.com/maps/place/La+Salumeria/data=!4m2!3m1!1s0x882b333934582933:0xb56a81d36397070a',
      NULL, 'curated');
 
 -- Marq's Chicago Beef

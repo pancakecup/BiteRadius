@@ -325,3 +325,905 @@ VALUES
     ('POCHA 1989', (SELECT cuisine_id FROM cuisines WHERE name = 'Korean'),
      43.66522, -79.38097, '542 Church Street', 'Church-Wellesley',
      '$$', 'https://www.google.com/maps/place/POCHA+1989/data=!4m2!3m1!1s0x882b3556c6fb319b:0xcd045375f8ee8e4f', NULL);
+
+-- ---------- Team picks imported from admin_data/review.sql ----------
+-- Location data (c) OpenStreetMap contributors, ODbL.
+-- Dish photo and rating are NULL (not entered yet). price_level '$' is a PLACEHOLDER; where a comment says
+-- the cuisine is a guess from the name, check it by hand.
+
+-- Vilda's
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Vilda''s',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Sandwich'),
+     43.64698, -79.42358, '209 Dovercourt Rd', 'Trinity-Bellwoods',
+     '$', 0, 'Ceaseroni', NULL, NULL,
+     'https://www.google.com/maps/place/Vilda''s/data=!4m2!3m1!1s0x882b35ba67993397:0xbc9646e83059a6b4',
+     NULL, 'curated');
+
+-- Forno Cultura
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Forno Cultura',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Cafe/Bakery'),
+     43.64418, -79.40072, '609 King Street Wes', 'King West',
+     '$', 0, 'Affogato', NULL, NULL,
+     'https://www.google.com/maps/place/Forno+Cultura/data=!4m2!3m1!1s0x882b3532f9fc0035:0x84be14c5d58219ce',
+     NULL, 'curated');
+
+-- Kafe Coffee Inc
+-- Cuisine 'Cafe/Bakery' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Kafe Coffee Inc',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Cafe/Bakery'),
+     43.64414, -79.41969, '1024 Queen St W', 'West Queen West',
+     '$', 0, 'Espresso Tonic', NULL, NULL,
+     'https://www.google.com/maps/place/Kafe+Coffee+Inc/data=!4m2!3m1!1s0x882b3500120d9597:0x235a4ffd7f0d17c6',
+     NULL, 'curated');
+
+-- Venerica Meats Grill
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Venerica Meats Grill',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Mexican'),
+     43.65571, -79.41221, '558 College St', 'Palmerston-Little Italy',
+     '$', 0, 'Beef Steak Wrap', NULL, NULL,
+     'https://www.google.com/maps/place/Venerica+Meats+Grill/data=!4m2!3m1!1s0x882b351fe5fd1cfd:0x5bdec345689afc53',
+     NULL, 'curated');
+
+-- Side Piece Pizza
+-- Cuisine 'Pizza' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Side Piece Pizza',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Pizza'),
+     43.64515, -79.38389, '146 Front St W', 'Entertainment District',
+     '$', 0, 'Spicy Pineapple Soppressata', NULL, NULL,
+     'https://www.google.com/maps/place/Side+Piece+Pizza/data=!4m2!3m1!1s0x882b3500715373c5:0xba44672cc3026a10',
+     NULL, 'curated');
+
+-- NOWWA COFFEE(Yonge st)
+-- Cuisine 'Cafe/Bakery' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('NOWWA COFFEE(Yonge st)',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Cafe/Bakery'),
+     43.66851, -79.38572, '667 Yonge St', 'Church-Wellesley',
+     '$', 0, 'Signature Gold Americano Mega Jug', NULL, NULL,
+     'https://www.google.com/maps/place/NOWWA+COFFEE(Yonge+st)/data=!4m2!3m1!1s0x882b35003be3a3d7:0xcb4da5e13fef3072',
+     NULL, 'curated');
+
+-- SAKU (sushi & taco)
+-- Cuisine 'Fish (Raw)' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('SAKU (sushi & taco)',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Fish (Raw)'),
+     43.64807, -79.40030, '478 Queen Street West', 'Alxandra Park',
+     '$$', 0, 'Lobster Taco', NULL, NULL,
+     'https://www.google.com/maps/place/SAKU+(sushi+%26+taco)/data=!4m2!3m1!1s0x882b34ddac4f423d:0x57459786f8351bdf',
+     NULL, 'curated');
+
+-- CMT8
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('CMT8',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Vietnamese'),
+     43.65385, -79.39607, '81 Huron St', 'Chinatown',
+     '$', 0, 'Cold Cut Banh Mi', NULL, NULL,
+     'https://www.google.com/maps/place/CMT8/data=!4m2!3m1!1s0x882b3540ceeff7fd:0x142b52be9740c80b',
+     NULL, 'curated');
+
+-- Chester Fried Chicken Express
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Chester Fried Chicken Express',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Other'),
+     43.67111, -79.37513, '23 Howard St', 'Cabbagetown',
+     '$', 0, 'Lunch Combo', NULL, NULL,
+     'https://www.google.com/maps/place/Chester+Fried+Chicken+Express/data=!4m2!3m1!1s0x89d4cb53e6e4e2b9:0xf8259ce351fd07a7',
+     NULL, 'curated');
+
+-- Kingyo Fisherman's Market
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Kingyo Fisherman''s Market',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Japanese'),
+     43.66586, -79.36817, '51B Winchester St', 'Cabbagetown',
+     '$$', 0, 'Salmon Lover Don', NULL, NULL,
+     'https://www.google.com/maps/place/Kingyo+Fisherman''s+Market/data=!4m2!3m1!1s0x89d4cb4543751fc5:0x7182f34ffc4273ea',
+     NULL, 'curated');
+
+-- Imanishi Japanese Kitchen
+-- Cuisine 'Japanese' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Imanishi Japanese Kitchen',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Japanese'),
+     43.64961, -79.42657, '1330 Dundas St W', 'Little Portugal',
+     '$$', 0, 'Beef Tataki', NULL, NULL,
+     'https://www.google.com/maps/place/Imanishi+Japanese+Kitchen/data=!4m2!3m1!1s0x882b3456144ca611:0x67866430ec0a9851',
+     NULL, 'curated');
+
+-- BIGBELLY - GREEK STREET FOOD
+--   (outside the map: 3111 Dufferin Street, Yorkdale-Glen Park)
+-- Cuisine 'Greek' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('BIGBELLY - GREEK STREET FOOD',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Greek'),
+     43.65497, -79.38677, '187 Dundas Street West', 'Downtown',
+     '$', 0, 'Calamari Wrap', NULL, NULL,
+     'https://www.google.com/maps/place/BIGBELLY+-+GREEK+STREET+FOOD/data=!4m2!3m1!1s0x882b35cf616d2289:0x695e60b789cf289c',
+     NULL, 'curated');
+
+-- Great Lakes Brewery
+-- OpenStreetMap has a location inside the map: 43.6449, -79.3692, '11 Lower Jarvis Street' (check the neighbourhood).
+-- Cuisine 'Bar' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Great Lakes Brewery',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Bar'),
+     43.6449, -79.3692, '11 Lower Jarvis Street', 'East Bayfront Precinct',
+     '$$', 0, 'Detroit Style Margherita Pizza', NULL, NULL,
+     'https://www.google.com/maps/place/Great+Lakes+Brewery/data=!4m2!3m1!1s0x882b362fe24b1c37:0x4702ac8020de12de',
+     NULL, 'curated');
+
+-- Illstyl3 Sammies
+-- Cuisine 'Sandwich' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Illstyl3 Sammies',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Sandwich'),
+     43.64913, -79.39166, '300 Richmond St W', 'Entertainment District',
+     '$', 0, 'Cheesesteak Hoagie', NULL, NULL,
+     'https://www.google.com/maps/place/Illstyl3+Sammies/data=!4m2!3m1!1s0x882b34d00a648bb1:0x2f730ad777701e87',
+     NULL, 'curated');
+
+-- KACHI
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('KACHI',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Korean'),
+     43.65382, -79.39509, '414 Dundas St W', 'Discovery District',
+     '$$', 0, 'Kimchi Jjigae', NULL, NULL,
+     'https://www.google.com/maps/place/KACHI/data=!4m2!3m1!1s0x882b34c448b94155:0xa3cbf2656885be66',
+     NULL, 'curated');
+
+-- Fresca Pizza and Pasta
+-- Cuisine 'Pizza' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Fresca Pizza and Pasta',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Pizza'),
+     43.65782, -79.40173, '302 College St', 'Kensington Market',
+     '$', 0, 'House Garlic Oil', NULL, NULL,
+     'https://www.google.com/maps/place/Fresca+Pizza+and+Pasta/data=!4m2!3m1!1s0x882b34c1c936eb4d:0x7b7ce3dd6b266766',
+     NULL, 'curated');
+
+-- Blooms Cafe
+-- Cuisine 'Cafe/Bakery' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Blooms Cafe',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Cafe/Bakery'),
+     43.66550, -79.38496, '596 Yonge St', 'Church-Wellesley',
+     '$', 0, 'Matcha/Sakura Mixed Cone', NULL, NULL,
+     'https://www.google.com/maps/place/Blooms+Cafe/data=!4m2!3m1!1s0x882b350009f1f043:0x47f7ac84fd6a8a81',
+     NULL, 'curated');
+
+-- And Banh Mi
+-- Cuisine 'Vietnamese' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('And Banh Mi',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Vietnamese'),
+     43.65757, -79.38231, '13 Elm St', 'Downtown',
+     '$', 0, 'BBQ Pork Banh Mi', NULL, NULL,
+     'https://www.google.com/maps/place/And+Banh+Mi/data=!4m2!3m1!1s0x882b354ac9d79f2f:0x4b8f180729d5f179',
+     NULL, 'curated');
+
+-- Saku Edward Toronto
+-- Matched to OpenStreetMap 'Saku'. The 'SAKU (sushi & taco)' row may be this same branch.
+-- Location from the cached OpenStreetMap results.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Saku Edward Toronto',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Japanese'),
+     43.65692, -79.38229, '22 Edward Street', 'Downtown',
+     '$$', 0, 'Tokujyo Rosu Katsu', NULL, NULL,
+     'https://www.google.com/maps/place/Saku+Edward+Toronto/data=!4m2!3m1!1s0x882b359ed0491ed1:0x344d01bb64841cd7',
+     NULL, 'curated');
+
+-- Gyoza&Go
+-- Cuisine 'Japanese' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Gyoza&Go',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Chinese'),
+     43.66475, -79.38494, '3 Wellesleu St', 'Bay-Cloverhill',
+     '$', 0, 'Chili Wonton Noodles', NULL, NULL,
+     'https://www.google.com/maps/place/Gyoza%26Go/data=!4m2!3m1!1s0x882b35216dff391f:0x445d7f226233c195',
+     NULL, 'curated');
+
+-- Molly Tea (Downtown)
+-- Cuisine 'Boba' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Molly Tea (Downtown)',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Boba'),
+     43.66564, -79.38502, '604 Yonge St', 'Church-Wellesley',
+     '$', 0, 'Premium Jasmine Milk Tea', NULL, NULL,
+     'https://www.google.com/maps/place/Molly+Tea+(Downtown)/data=!4m2!3m1!1s0x882b350000d27be9:0x4c3c0766358533da',
+     NULL, 'curated');
+
+-- RUDY
+--   (outside the map: 168 Eglinton Avenue East, North Toronto)
+--   (outside the map: 1466 The Queensway, Etobicoke City Centre)
+--   (outside the map: 3397 Yonge Street, Lawrence Park)
+--   (outside the map: Danforth Avenue, Danforth)
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('RUDY',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Burgers'),
+     43.65492, -79.41477, '619 College Street', 'Trinity-Bellwoods',
+     '$', 0, 'Crudy Burger', NULL, NULL,
+     'https://www.google.com/maps/place/RUDY/data=!4m2!3m1!1s0x882b37e474f8f07d:0xecc736b83a6ac37e',
+     NULL, 'curated');
+
+-- Snowday Bingsu & Dessert Cafe
+-- Cuisine 'Dessert' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Snowday Bingsu & Dessert Cafe',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Dessert'),
+     43.66397, -79.37987, '449 Church St', 'Church-Wellesley',
+     '$', 0, 'Coffee Bingsu', NULL, NULL,
+     'https://www.google.com/maps/place/Snowday+Bingsu+%26+Dessert+Cafe/data=!4m2!3m1!1s0x89d4cb005eafa32d:0xd4f0bbe17d8c95f3',
+     NULL, 'curated');
+
+-- North of Brooklyn Pizzeria
+--   (outside the map: 1180 The Queensway, Etobicoke City Centre)
+--   (outside the map: 229 Geary Avenue, Wallace Emerson)
+-- Cuisine 'Pizza' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('North of Brooklyn Pizzeria',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Pizza'),
+     43.66442, -79.38026, '469 Church Street', 'Church-Wellesley',
+     '$$', 0, 'NY Cheese Pizza', NULL, NULL,
+     'https://www.google.com/maps/place/North+of+Brooklyn+Pizzeria/data=!4m2!3m1!1s0x882b34b34aaea229:0xccd4ec7a69aee207',
+     NULL, 'curated');
+
+-- Mico Italian Sandwiches
+-- Cuisine 'Sandwich' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Mico Italian Sandwiches',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Sandwich'),
+     43.64687, -79.40488, '679 Queen St W', 'West Queen West',
+     '$$', 0, 'Prosciutto and Focaccia Sandwich', NULL, NULL,
+     'https://www.google.com/maps/place/Mico+Italian+Sandwiches/data=!4m2!3m1!1s0x882b350028b33385:0x915a0cd2ca983182',
+     NULL, 'curated');
+
+-- Mini Bar
+--   (outside the map: 1118 Queen Street East, South Riverdale)
+-- Cuisine 'Bar' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Mini Bar',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Cafe/Bakery'),
+     43.64716, -79.39602, 'Spadina Avenue', 'Fashion District',
+     '$', 0, 'Bulgogi Kimchi Sandwich', NULL, NULL,
+     'https://www.google.com/maps/place/Mini+Bar/data=!4m2!3m1!1s0x882b34dbbe1dfe3f:0x80028008d65913c1',
+     NULL, 'curated');
+
+-- Matcha Haus
+-- Cuisine 'Cafe/Bakery' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Matcha Haus',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Cafe/Bakery'),
+     43.65155, -79.40587, '324 Bathurst St', 'Alexandra Park',
+     '$', 0, 'Matcha Latte', NULL, NULL,
+     'https://www.google.com/maps/place/Matcha+Haus/data=!4m2!3m1!1s0x89d4cb00731f47e7:0xcc7671fc96bd8bd2',
+     NULL, 'curated');
+
+-- Kettlemans Bagel
+--   (outside the map: 847 Brown's Line, Alderwood)
+-- Cuisine 'Cafe/Bakery' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Kettlemans Bagel',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Cafe/Bakery'),
+     43.64179, -79.40156, '33 Bathurst Street', 'King West',
+     '$', 0, 'Everything Bagel with Cream Cheese', NULL, NULL,
+     'https://www.google.com/maps/place/Kettlemans+Bagel/data=!4m2!3m1!1s0x882b497dfc103a27:0x25491e9b65b26620',
+     NULL, 'curated');
+
+-- Dipped Donuts
+-- Cuisine 'Dessert' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Dipped Donuts',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Dessert'),
+     43.65483, -79.40007, '161 Baldwin Street', 'Kensington Market',
+     '$', 1, 'Brown Butter Sea Salt Donut', NULL, NULL,
+     'https://www.google.com/maps/place/Dipped+Donuts/data=!4m2!3m1!1s0x882b3535742e94d3:0x983e2491c6699be4',
+     NULL, 'curated');
+
+-- Cuisine 'Pizza' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('8Mile Detroit Style Pizza',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Pizza'),
+     43.66848, -79.38682, '9 Charles St W', 'Bay-Cloverhill',
+     '$$', 0, 'Sweet Heat', NULL, NULL,
+     'https://www.google.com/maps/place/8Mile+Detroit+Style+Pizza/data=!4m2!3m1!1s0x882b356a8692bcaf:0x5531b97279e538f4',
+     NULL, 'curated');
+
+-- Maki Mart
+--   (outside the map: 2103 Yonge Street, Yonge & Eglinton)
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Maki Mart',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Japanese'),
+     43.65485, -79.38735, '205 Dundas Street West', 'Downtown',
+     '$$', 1, 'Unagi Roll', NULL, NULL,
+     'https://www.google.com/maps/place/Maki+Mart/data=!4m2!3m1!1s0x882b357e28ee03ab:0x491f022574a57c2c',
+     NULL, 'curated');
+
+-- Oroshi Fish Co.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Oroshi Fish Co.',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Fish (Raw)'),
+     43.65359, -79.42739, '962 College St', 'Dufferin Grove',
+     '$$$', 0, 'Tuna Taku Maki', NULL, NULL,
+     'https://www.google.com/maps/place/Oroshi+Fish+Co./data=!4m2!3m1!1s0x882b3501a42674e1:0xcbffb394aee8c46d',
+     NULL, 'curated');
+
+-- The lobby bar at Ace Hotel Toronto
+-- Cuisine 'Bar' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('The lobby bar at Ace Hotel Toronto',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Bar'),
+     43.64671, -79.39805, '51 Camden St', 'Queen West',
+     '$', 0, 'Earl Grey Soda', NULL, NULL,
+     'https://www.google.com/maps/place/The+lobby+bar+at+Ace+Hotel+Toronto/data=!4m2!3m1!1s0x882b3568f3e56dc3:0x1dff196af76194df',
+     NULL, 'curated');
+
+-- Forget Me Not Coffee
+-- Cuisine 'Cafe/Bakery' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Forget Me Not Coffee',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Cafe/Bakery'),
+     43.64577, -79.40081, '506 Adelaide St W', 'King West',
+     '$', 0, 'Banana Bread Matcha', NULL, NULL,
+     'https://www.google.com/maps/place/Forget+Me+Not+Coffee/data=!4m2!3m1!1s0x882b34de70b46d67:0x3186f19a498ca8ab',
+     NULL, 'curated');
+
+-- Soul Made Cafe (DT)
+-- Cuisine 'Cafe/Bakery' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Soul Made Cafe (DT)',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Cafe/Bakery'),
+     43.65639, -79.39901, '385 Spadina Ave', 'Chinatown',
+     '$', 0, 'Jasmine Tea Basque Cheesecake', NULL, NULL,
+     'https://www.google.com/maps/place/Soul+Made+Cafe+(DT)/data=!4m2!3m1!1s0x882b35e585d0fb9b:0xaf247d3a4142de9b',
+     NULL, 'curated');
+
+-- GOCHU LIBRE KANTINA
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('GOCHU LIBRE KANTINA',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Other'),
+     43.66263, -79.42213, '815 Bloor St W', 'Koreatown',
+     '$$$', 0, 'Ramen Cup', NULL, NULL,
+     'https://www.google.com/maps/place/GOCHU+LIBRE+KANTINA/data=!4m2!3m1!1s0x882b35cdf118e5a9:0xe851f0c280a964fa',
+     NULL, 'curated');
+
+-- Grandma loves you
+--   (outside the map: St. Clair Avenue West, Summerhill)
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Grandma loves you',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Sandwich'),
+     43.64202, -79.41136, 'King Street West', 'West Queen West',
+     '$$', 0, 'Chef''s Choice Sandwich', NULL, NULL,
+     'https://www.google.com/maps/place/Grandma+loves+you/data=!4m2!3m1!1s0x882b3589e3aacd11:0xe12e1bf59d08744d',
+     NULL, 'curated');
+
+-- Blu shaak coffee
+-- Cuisine 'Cafe/Bakery' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Blu shaak coffee',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Cafe/Bakery'),
+     43.66748, -79.38579, '684 Yonge St', 'Church-Wellesley',
+     '$', 1, 'Early Grey Vanilla Tea Latte', NULL, NULL,
+     'https://www.google.com/maps/place/Blu+shaak+coffee/data=!4m2!3m1!1s0x882b354c18792a97:0x612cac2d64128151',
+     NULL, 'curated');
+
+-- Marugame Udon
+-- Cuisine 'Japanese' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Marugame Udon',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Japanese'),
+     43.66260, -79.38378, '484 Yonge St', 'Church-Wellesley',
+     '$$', 0, 'Chicekn Katsu Curry Udon', NULL, NULL,
+     'https://www.google.com/maps/place/Marugame+Udon/data=!4m2!3m1!1s0x882b3570bf2f8427:0xf9de31299167811d',
+     NULL, 'curated');
+
+-- MADE RITE COFFEE
+-- Cuisine 'Cafe/Bakery' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('MADE RITE COFFEE',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Cafe/Bakery'),
+     43.65295, -79.40409, '68 Wales Ave', 'Kensington Market',
+     '$', 0, 'Cortado', NULL, NULL,
+     'https://www.google.com/maps/place/MADE+RITE+COFFEE/data=!4m2!3m1!1s0x882b357c774761e9:0xeeccc8641cfaba7a',
+     NULL, 'curated');
+
+-- Bodega Burgers - Downtown Yonge St.
+-- Cuisine 'Burgers' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Bodega Burgers - Downtown Yonge St.',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Burgers'),
+     43.65733, -79.38095, '335 Yonge St', 'Downtown',
+     '$', 1, 'Double Smash Burger', NULL, NULL,
+     'https://www.google.com/maps/place/Bodega+Burgers+-+Downtown+Yonge+St./data=!4m2!3m1!1s0x882b352153322765:0x34909f452676a2e7',
+     NULL, 'curated');
+
+-- BOBO Bento Box
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('BOBO Bento Box',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Chinese'),
+     43.63985, -79.39739, '98 Fort York Blvd', 'Harbourfront-CityPlace',
+     '$$', 0, 'Chicken Spice Bag', NULL, NULL,
+     'https://www.google.com/maps/place/BOBO+Bento+Box/data=!4m2!3m1!1s0x882b3514a38d1ec5:0xa6c02c21ed636085',
+     NULL, 'curated');
+
+-- Michael Collins Irish Pub
+-- Cuisine 'Bar' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Michael Collins Irish Pub',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Bar'),
+     43.66187, -79.42735, '926 Bloor St W', 'Dovercourt',
+     '$$', 0, 'Spice Bag', NULL, NULL,
+     'https://www.google.com/maps/place/Michael+Collins+Irish+Pub/data=!4m2!3m1!1s0x882b35dc67a7416f:0x131a7ca81788bc1',
+     NULL, 'curated');
+
+-- Good Behaviour Ice Cream and Sub Sandwiches
+-- Cuisine 'Sandwich' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Good Behaviour Ice Cream and Sub Sandwiches',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Sandwich'),
+     43.64942, -79.39205, '335 Queen St W', 'Queen West',
+     '$', 1, 'Matcha Oreo Ice Cream', NULL, NULL,
+     'https://www.google.com/maps/place/Good+Behaviour+Ice+Cream+and+Sub+Sandwiches/data=!4m2!3m1!1s0x89d4cd5903f9b3fb:0xb3c33cd2c7988e7f',
+     NULL, 'curated');
+
+-- 大柠制茶Sense Maker(DT)
+-- Cuisine 'Boba' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('大柠制茶Sense Maker(DT)',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Boba'),
+     43.66630, -79.38489, '595 Yonge St #2', 'Church-Wellesley',
+     '$', 1, 'Sticky Rice Scented Lemon Tea', NULL, NULL,
+     'https://www.google.com/maps/place/%E5%A4%A7%E6%9F%A0%E5%88%B6%E8%8C%B6Sense+Maker(DT)/data=!4m2!3m1!1s0x882b352db337c09f:0x1199532efc0b4cc0',
+     NULL, 'curated');
+
+-- Rose's Viet Subs
+-- Cuisine 'Vietnamese' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Rose''s Viet Subs',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Vietnamese'),
+     43.65285, -79.39754, '493A Dundas St W', 'Chinatown',
+     '$', 0, 'Char Siu Banh Mi', NULL, NULL,
+     'https://www.google.com/maps/place/Rose''s+Viet+Subs/data=!4m2!3m1!1s0x882b35000148c5b1:0x2264cd674911d1dc',
+     NULL, 'curated');
+
+-- Hanoi Bites
+-- Cuisine 'Vietnamese' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Hanoi Bites',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Vietnamese'),
+     43.64673, -79.39923, '50 Brant St K5', 'Queen West',
+     '$', 0, 'sizzler Duo Banh Mi', NULL, NULL,
+     'https://www.google.com/maps/place/Hanoi+Bites/data=!4m2!3m1!1s0x882b35a2626fb9d3:0x6578aa5e92ec5d31',
+     NULL, 'curated');
+
+-- Tantxo Steak Bar
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Tantxo Steak Bar',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Other'),
+     43.64673, -79.39923, 'Waterworks Food Hall, 50 Brant St', 'Queen West',
+     '$$', 0, 'Steak Frites', NULL, NULL,
+     'https://www.google.com/maps/place/Tantxo+Steak+Bar/data=!4m2!3m1!1s0x882b35fea1ecef69:0x9f11e555eaf8887b',
+     NULL, 'curated');
+
+-- Onigiri Co.
+-- Cuisine 'Japanese' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Onigiri Co.',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Japanese'),
+     43.65037, -79.38051, 'Bay Adelaide Centre East Tower 333 Bay St Uni C06', 'Financial District',
+     '$', 0, 'Spam Musubi Onigiri', NULL, NULL,
+     'https://www.google.com/maps/place/Onigiri+Co./data=!4m2!3m1!1s0x89d4cbfca76374a1:0x645a0cfb90ea7d59',
+     NULL, 'curated');
+
+-- Takoyaki6ix
+-- Cuisine 'Japanese' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Takoyaki6ix',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Japanese'),
+     43.65499, -79.40017, '160 Baldwin St #5', 'Kensington Market',
+     '$', 0, 'Takoyaki', NULL, NULL,
+     'https://www.google.com/maps/place/Takoyaki6ix/data=!4m2!3m1!1s0x882b355501a47509:0x3a509cbaef41302c',
+     NULL, 'curated');
+
+-- Arisu Korean BBQ & Sushi
+-- Cuisine 'Korean' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Arisu Korean BBQ & Sushi',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Korean'),
+     43.66495, -79.41260, '584 Bloor St W', 'Koreatown',
+     '$$', 0, 'Marinated Briskey Short Rib', NULL, NULL,
+     'https://www.google.com/maps/place/Arisu+Korean+BBQ+%26+Sushi/data=!4m2!3m1!1s0x882b3492404f7b03:0x57924c2d0520ac5f',
+     NULL, 'curated');
+
+-- APO FOOD
+-- Matched to OpenStreetMap 'APO Filipino Cuisine': check it is the right place.
+-- Location from the cached OpenStreetMap results.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('APO FOOD',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Other'),
+     43.67115, -79.37494, '29 Howard Street', 'Downtown',
+     '$', 0, 'KareKare', NULL, NULL,
+     'https://www.google.com/maps/place/APO+FOOD/data=!4m2!3m1!1s0x882b2f8457ecc915:0x3f3f89318bee6bab',
+     NULL, 'curated');
+
+-- Adega Restaurante
+-- Matched to OpenStreetMap 'Adega'.
+-- Location from the cached OpenStreetMap results.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Adega Restaurante',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Other'),
+     43.65739, -79.38327, '33 Elm Street', 'Downtown',
+     '$$', 0, 'Seafood Saffron Risotto', NULL, NULL,
+     'https://www.google.com/maps/place/Adega+Restaurante/data=!4m2!3m1!1s0x882b34ca5faee159:0x9767364296f32ad0',
+     NULL, 'curated');
+
+-- Pennies
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Pennies',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Bar'),
+     43.65496, -79.41685, '667 College Street', 'Little Italy',
+     '$$', 0, 'Elote Tater Tots', NULL, NULL,
+     'https://www.google.com/maps/place/Pennies/data=!4m2!3m1!1s0x882b350074ab1aef:0x1d70181b7568964',
+     NULL, 'curated');
+
+-- Cong Caphe (Downtown Toronto)
+-- Cuisine 'Cafe/Bakery' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Cong Caphe (Downtown Toronto)',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Cafe/Bakery'),
+     43.65770, -79.38196, '3 Elm St', 'Downtown',
+     '$', 1, 'Brown Phin Coffee', NULL, NULL,
+     'https://www.google.com/maps/place/Cong+Caphe+(Downtown+Toronto)/data=!4m2!3m1!1s0x882b356ae1ab8cf9:0x41a8a3d74a6530e',
+     NULL, 'curated');
+
+-- Tibet Café and Bar
+-- Cuisine 'Cafe/Bakery' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Tibet Café and Bar',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Cafe/Bakery'),
+     43.65390, -79.40010, '51 Kensington Ave', 'Kensington',
+     '$', 0, 'Chicken Momo', NULL, NULL,
+     'https://www.google.com/maps/place/Tibet+Caf%C3%A9+and+Bar/data=!4m2!3m1!1s0x882b34c24da14117:0x97fdb71828e10b25',
+     NULL, 'curated');
+
+-- Pedaal Coffee + Bikes
+-- Cuisine 'Cafe/Bakery' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Pedaal Coffee + Bikes',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Cafe/Bakery'),
+     43.66213, -79.40613, '168 Brunswick Ave', 'Harbord Village',
+     '$', 0, 'Cinnamon Knot', NULL, NULL,
+     'https://www.google.com/maps/place/Pedaal+Coffee+%2B+Bikes/data=!4m2!3m1!1s0x882b357d0e18d5c5:0xfb14d319416ee956',
+     NULL, 'curated');
+
+-- Nice Slice - Hot Pizza, Cold Drinks
+-- Cuisine 'Pizza' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Nice Slice - Hot Pizza, Cold Drinks',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Pizza'),
+     43.66189, -79.40728, '196 Borden St', 'Harbord Village',
+     '$', 0, 'Sausage + Long Hots', NULL, NULL,
+     'https://www.google.com/maps/place/Nice+Slice+-+Hot+Pizza,+Cold+Drinks/data=!4m2!3m1!1s0x882b35ff0aee063d:0x5f6460572b2f70c',
+     NULL, 'curated');
+
+-- BEAR Steak Sandwiches
+-- Cuisine 'Sandwich' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('BEAR Steak Sandwiches',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Sandwich'),
+     43.64309, -79.39495, 'Wellington Market, 486 Front St W', 'Fort York-Liberty Village',
+     '$$', 1, 'Original Steak Sandwich', NULL, NULL,
+     'https://www.google.com/maps/place/BEAR+Steak+Sandwiches/data=!4m2!3m1!1s0x882b350ddc183c83:0x44117f5d5dce9191',
+     NULL, 'curated');
+
+-- Casa Morales
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Casa Morales',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Mexican'),
+     43.65276, -79.40164, '152 Augusta Ave', 'Kensington Market',
+     '$$', 0, 'Chilaquiles Verdes', NULL, NULL,
+     'https://www.google.com/maps/place/Casa+Morales/data=!4m2!3m1!1s0x882b35001a9e35a9:0xb26b3c416f36ea2d',
+     NULL, 'curated');
+
+-- Marq's Chicago Beef
+-- Cuisine 'Sandwich' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Marq''s Chicago Beef',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Sandwich'),
+     43.65210, -79.40506, '707 Dundas St W', 'Kensington Market',
+     '$', 0, 'Italian Beef Sandwich', NULL, NULL,
+     'https://www.google.com/maps/place/Marq''s+Chicago+Beef/data=!4m2!3m1!1s0x882b355b19478211:0xf77efce7dd7b546',
+     NULL, 'curated');
+
+-- Brown Donkatsu - DOWNTOWN
+-- Cuisine 'Japanese' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Brown Donkatsu - DOWNTOWN',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Japanese'),
+     43.65561, -79.38486, '138 Dundas Street West', 'Downtown',
+     '$$', 1, 'Rose Garlic Katsu', NULL, NULL,
+     'https://www.google.com/maps/place/Brown+Donkatsu+-+DOWNTOWN/data=!4m2!3m1!1s0x882b351d3329983d:0xfe4e14bb90a3e3c6',
+     NULL, 'curated');
+
+-- Chungneon Cupbap 청년컵밥
+-- Cuisine 'Korean' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Chungneon Cupbap 청년컵밥',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Korean'),
+     43.65566, -79.39943, '398 Spadina Ave. #2', 'Kensington Market',
+     '$', 0, 'Rose Chicken Tteokbokki', NULL, NULL,
+     'https://www.google.com/maps/place/Chungneon+Cupbap+%EC%B2%AD%EB%85%84%EC%BB%B5%EB%B0%A5/data=!4m2!3m1!1s0x882b35d52870209f:0x50b2dc2504dc29a9',
+     NULL, 'curated');
+
+-- Susie's Rise & Dine
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Susie''s Rise & Dine',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Other'),
+     43.65552, -79.41155, '539 College St', 'Trinity-Bellwoods',
+     '$$', 0, 'Lemon Pancakes', NULL, NULL,
+     'https://www.google.com/maps/place/Susie''s+Rise+%26+Dine/data=!4m2!3m1!1s0x882b35b21ae2c47d:0x8cd687128fa22a1d',
+     NULL, 'curated');
+
+-- Sinjeon Topokki - Church
+-- Cuisine 'Korean' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Sinjeon Topokki - Church',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Korean'),
+     43.65780, -79.37900, '337 Church St', 'Garden District',
+     '$', 1, 'Carbonara Tteokbokki', NULL, NULL,
+     'https://www.google.com/maps/place/Sinjeon+Topokki+-+Church/data=!4m2!3m1!1s0x89d4cb48bc39076d:0xdfaf0f267832f72a',
+     NULL, 'curated');
+
+-- 'ONO Poké Bar
+--   (outside the map: Annie Craig Drive, Humber Bay Shores)
+-- Cuisine 'Fish (Raw)' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('''ONO Poké Bar',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Fish (Raw)'),
+     43.63917, -79.41581, 'Lynn Williams Street', 'Fort York-Liberty Village',
+     '$', 0, 'Spicy Tuna Bowl', NULL, NULL,
+     'https://maps.app.goo.gl/SJvTx1cxrqjWUELs6',
+     NULL, 'curated');
+
+-- Taqueria el pastorcito
+--   (outside the map: 988 Danforth Avenue, The Pocket)
+--   (outside the map: 1160 Bloor Street West, Wallace Emerson)
+-- Cuisine 'Mexican' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Taqueria el pastorcito',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Mexican'),
+     43.66446, -79.38463, '554 Yonge St', 'Church-Wellesley',
+     '$', 0, 'Pastor Tacos', NULL, NULL,
+     'https://www.google.com/maps/place/Taqueria+el+pastorcito/data=!4m2!3m1!1s0x882b3500065af5b7:0x984d8686e6087926',
+     NULL, 'curated');
+
+-- Bake Code Croissanterie
+-- Cuisine 'Cafe/Bakery' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Bake Code Croissanterie',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Cafe/Bakery'),
+     43.66623, -79.38527, '626 Yonge St', 'Church-Wellesley',
+     '$', 1, 'Vietnamese Coffee Croissant', NULL, NULL,
+     'https://www.google.com/maps/place/Bake+Code+Croissanterie/data=!4m2!3m1!1s0x882b359814fce2b3:0x6a520bf762aaf235',
+     NULL, 'curated');
+
+-- Kream Dessert
+-- Cuisine 'Dessert' is a guess from the name.
+INSERT INTO locations
+    (name, cuisine_id, latitude, longitude, address, neighbourhood,
+     price_level, visited, signature_dish, dish_image, rating, maps_url, notes, source)
+VALUES
+    ('Kream Dessert',
+     (SELECT cuisine_id FROM cuisines WHERE name = 'Dessert'),
+     43.66374, -79.38424, '526 Yonge St', 'Church-Wellesley',
+     '$', 0, 'Tiramisu Kream Bomb', NULL, NULL,
+     'https://www.google.com/maps/place/Kream+Dessert/data=!4m2!3m1!1s0x882b35537ce42401:0x6474b516f2935a65',
+     NULL, 'curated');
