@@ -283,6 +283,7 @@ div.dish-placeholder { display: flex; align-items: center; justify-content: cent
   font: 0.85rem var(--font-body); text-align: left; cursor: pointer;
 }
 .count-btn[hidden] { display: none; }
+.count-btn.is-found { border-color: #15803D; background: #15803D; }
 .count-btn strong { display: block; font: 600 1rem/1.3 var(--font-head); }
 .count-btn.is-loading { border-color: var(--muted); background: var(--white); color: var(--charcoal); }
 .count-btn.is-none { border-color: var(--charcoal); background: var(--white); color: var(--charcoal); }
