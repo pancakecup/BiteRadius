@@ -33,7 +33,7 @@ const db = new DatabaseSync(DB_PATH, { readOnly: true });
 const listLocations = db.prepare(`
   SELECT location_id, name, cuisine, latitude, longitude, address, neighbourhood,
          price_level, visited, signature_dish, dish_image, rating, maps_url,
-         notes, source
+         source
   FROM v_locations
   ORDER BY location_id
 `);
@@ -52,7 +52,6 @@ const toSpot = r => ({
   dishImage: r.dish_image,
   rating: r.rating,
   mapsUrl: r.maps_url,
-  notes: r.notes,
   source: r.source === "community" ? "community" : "curated"
 });
 

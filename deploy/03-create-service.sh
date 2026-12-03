@@ -10,11 +10,6 @@ aws ecr describe-images --repository-name "$APP_NAME" --image-ids imageTag="$TAG
 
 role_exists "$TASK_ROLE_NAME" || fail "Role $TASK_ROLE_NAME not found. Run deploy/05-setup-dynamodb.sh first."
 PRIMARY="$(primary_container "$REPO_URI:$TAG")"
-SCALING="$(jq -cn --argjson min "$MIN_TASKS" --argjson max "$MAX_TASKS" '{minTaskCount:$min, maxTaskCount:$max}')"
-
-EXTRA=()
-[[ -n "${TASK_CPU:-}" ]]    && EXTRA+=(--cpu "$TASK_CPU")
-[[ -n "${TASK_MEMORY:-}" ]] && EXTRA+=(--memory "$TASK_MEMORY")
 
 log "Creating Express Mode service '$APP_NAME'"
 OUT=""
@@ -26,8 +21,8 @@ for attempt in 1 2 3 4; do
         --task-role-arn "$TASK_ROLE_ARN" \
         --primary-container "$PRIMARY" \
         --health-check-path /healthz \
-        --scaling-target "$SCALING" \
-        "${EXTRA[@]}" --output json 2>&1)"; then
+        --scaling-target "$(scaling_json)" \
+        ${SIZE_ARGS[@]+"${SIZE_ARGS[@]}"} --output json 2>&1)"; then
     break
   fi
   if echo "$OUT" | grep -qi "assume"; then

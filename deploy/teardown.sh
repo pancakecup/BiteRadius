@@ -1,15 +1,26 @@
 #!/usr/bin/env bash
 # Deletes the Express Mode service (and with it the load balancer, which is what costs money).
 # Usage: deploy/teardown.sh          -> delete the service only
-#        deploy/teardown.sh --all    -> also delete the ECR repo, the saved user spots (DynamoDB),
-#                                       the roles created by these scripts, and the budget
+#        deploy/teardown.sh --all    -> also delete the ECR repo, the roles created by these scripts,
+#                                       and the budget. The saved user spots are KEPT.
+#        deploy/teardown.sh --all --delete-user-spots
+#                                    -> the same, and delete the DynamoDB table too
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-ALL=false; [[ "${1:-}" == "--all" ]] && ALL=true
+ALL=false; SPOTS=false
+for arg in "$@"; do
+  case "$arg" in
+    --all) ALL=true ;;
+    --delete-user-spots) SPOTS=true ;;
+    *) fail "Unknown option '$arg'" ;;
+  esac
+done
+if $SPOTS && ! $ALL; then fail "--delete-user-spots only works together with --all"; fi
 ARN="$(service_arn)"
 
 echo "This will delete the service: $ARN"
-$ALL && echo "and ALSO the ECR repository '$APP_NAME' (all images), the DynamoDB table $USER_TABLE (EVERY user-saved spot), the IAM roles $EXEC_ROLE_NAME, $INFRA_ROLE_NAME, $GH_ROLE_NAME, $TASK_ROLE_NAME, and the budget."
+$ALL && echo "and ALSO the ECR repository '$APP_NAME' (all images), the IAM roles $EXEC_ROLE_NAME, $INFRA_ROLE_NAME, $GH_ROLE_NAME, $TASK_ROLE_NAME, and the budget."
+$SPOTS && echo "and the DynamoDB table $USER_TABLE (EVERY user-saved spot)."
 read -r -p "Type 'delete' to continue: " ANSWER
 [[ "$ANSWER" == "delete" ]] || fail "Cancelled"
 
@@ -21,8 +32,17 @@ if $ALL; then
   log "Deleting the ECR repository"
   aws ecr delete-repository --repository-name "$APP_NAME" --force >/dev/null 2>&1 || echo "(repository not found)"
 
-  log "Deleting the user spots table and the task role"
-  aws dynamodb delete-table --table-name "$USER_TABLE" >/dev/null 2>&1 || echo "($USER_TABLE not deleted or not found)"
+  if $SPOTS; then
+    log "Deleting the user spots table"
+    aws dynamodb update-table --table-name "$USER_TABLE" --no-deletion-protection-enabled >/dev/null \
+      && aws dynamodb wait table-exists --table-name "$USER_TABLE" \
+      && aws dynamodb delete-table --table-name "$USER_TABLE" >/dev/null \
+      || echo "($USER_TABLE not deleted or not found)"
+  else
+    echo "Kept the table $USER_TABLE and its saved spots."
+  fi
+
+  log "Deleting the roles"
   aws iam delete-role-policy --role-name "$TASK_ROLE_NAME" --policy-name user-spots 2>/dev/null || true
   aws iam delete-role --role-name "$TASK_ROLE_NAME" 2>/dev/null || echo "($TASK_ROLE_NAME not found)"
 
