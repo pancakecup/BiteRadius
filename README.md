@@ -156,7 +156,7 @@ businesses near the pin.
 |---|---|---|
 | Node | `server/data/user-locations.db` | Stop the server and delete the file |
 | Docker | the `userdata` volume | `docker compose down -v` |
-| AWS | DynamoDB table `biteradius-user-locations`, which survives deploys and is shared by all tasks | `deploy/teardown.sh --all` deletes it |
+| AWS | DynamoDB table `biteradius-user-locations`, which survives deploys and is shared by all tasks | `deploy/teardown.sh --all --delete-user-spots` deletes it |
 
 The DynamoDB setup has only been tested with stand-ins, not on real AWS.
 
@@ -273,12 +273,40 @@ call the container's health check.
 | Deploy from your laptop | `deploy/deploy.sh` |
 | Change settings live (banner, walking speed, detour factor) | `deploy/set-config.sh BANNER_TEXT="Hello class"` |
 | Roll back to an older commit | `deploy/rollback.sh <sha>` (no argument lists recent tags) |
-| Delete the service (stops the charges) | `deploy/teardown.sh` (add `--all` to remove ECR, **all saved user spots**, roles, budget) |
+| Redundancy demo: stop one task, watch the site stay up | `deploy/chaos.sh` |
+| Delete the service (stops the charges) | `deploy/teardown.sh` (add `--all` to remove ECR, roles, budget; saved user spots are kept unless you also pass `--delete-user-spots`) |
 
 Every deploy, rollback and `set-config.sh` sends the complete settings from your copy of
 `deploy/config.env`. A change made with `set-config.sh` lasts until the next one, so edit `config.env`
 (and commit it) to keep it. Images built before DynamoDB was added cannot run with these settings, so
 do not roll back to them.
+
+## Redundancy
+
+| Failure | What covers it |
+|---|---|
+| A task crashes | Two tasks run (`MIN_TASKS=2`); ECS replaces the lost one |
+| An availability zone goes down | The load balancer and DynamoDB span zones; ECS spreads tasks across them. Check the zones with `deploy/chaos.sh` |
+| A bad deploy | Canary rollout with automatic rollback, the deploy workflow's checks, `deploy/rollback.sh` |
+| Spots deleted or damaged | DynamoDB point-in-time recovery and deletion protection |
+| A whole region goes down | Not covered |
+
+**Service created before this?** Re-run `deploy/05-setup-dynamodb.sh` and `deploy/04-setup-budget.sh`.
+The next deploy applies the new task count and size.
+
+**Restoring user spots.** Recovery always creates a *new* table, and the app keeps using the old name.
+In the DynamoDB console:
+
+1. Open `biteradius-user-locations` > Backups > **Restore**, pick a time before the damage, and name
+   the new table `biteradius-user-locations-restored`.
+2. When it is ready, copy the missing items back into `biteradius-user-locations` (for a few items,
+   Explore items > Create item). The app reads them straight away.
+
+Rows saved after the chosen time are only in the original table, so do not delete it.
+
+**Live demo.** Run `deploy/chaos.sh`. It lists each task and its zone, stops one, requests the site
+every second (`.` answered, `X` failed) until a replacement runs, then prints the totals. A few
+requests may fail at the moment of the stop, so rehearse before promising none.
 
 ## Timing for the live demo
 
@@ -295,9 +323,10 @@ during the first minutes a refresh may still show the old version.
 ## Cost and cleanup
 
 You pay for Fargate, the Application Load Balancer, DynamoDB requests, CloudWatch logs and data
-transfer. The load balancer is usually the larger part. `config.env` caps the service at 2 tasks, and
-you can set `TASK_CPU=0.5` and `TASK_MEMORY=1` to shrink the tasks. After grading run
-`deploy/teardown.sh --all`, then confirm in the console that no load balancer remains
+transfer, and public IPv4 addresses. `config.env` runs 2 tasks (up to 3) at 0.25 vCPU / 0.5 GB, which
+is roughly $50 to $55 USD a month, or about $13 a week (an estimate, not a price quote). The monthly
+budget alert is set to $50, so run the service only around the demo and grading. After grading run
+`deploy/teardown.sh --all --delete-user-spots`, then confirm in the console that no load balancer remains
 (EC2 > Load Balancers).
 
 ## Troubleshooting

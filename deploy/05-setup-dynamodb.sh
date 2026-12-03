@@ -17,6 +17,17 @@ else
 fi
 aws dynamodb wait table-exists --table-name "$USER_TABLE"
 
+# ---- Protect the saved spots (also applied to a table that already existed) ----
+log "Turning on point-in-time recovery"
+aws dynamodb update-continuous-backups --table-name "$USER_TABLE" \
+  --point-in-time-recovery-specification PointInTimeRecoveryEnabled=true >/dev/null
+PROTECTED="$(aws dynamodb describe-table --table-name "$USER_TABLE" \
+  --query 'Table.DeletionProtectionEnabled' --output text | tr -d '\r')"
+if [[ "$PROTECTED" != "True" ]]; then
+  log "Turning on deletion protection"
+  aws dynamodb update-table --table-name "$USER_TABLE" --deletion-protection-enabled >/dev/null
+fi
+
 # ---- Task role (what the app itself may do; separate from the execution role) ----
 if role_exists "$TASK_ROLE_NAME"; then log "Role $TASK_ROLE_NAME exists"; else
   log "Creating $TASK_ROLE_NAME"

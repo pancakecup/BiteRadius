@@ -364,7 +364,6 @@ function resultCard(entry, withDistance, rank, outside = false) {
   } else {
     body.appendChild(el("p", "result-visit",
       s.visited ? "Visited" : "Not visited yet"));
-    if (s.notes) body.appendChild(el("p", "result-note", s.notes));
   }
 
   const actions = el("div", "result-actions");

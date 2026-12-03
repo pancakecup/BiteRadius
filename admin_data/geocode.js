@@ -137,17 +137,16 @@ const hoodOf = (a) => a.neighbourhood || a.quarter || a.suburb || "";
       const key = `${p.osm_type}${p.osm_id}`;
       if (seen.has(key)) { flag("same place as an earlier row", places); continue; }
       seen.add(key);
-      const notes = [col(row, "Note"), col(row, "Comment")].filter(Boolean).join(" | ");
       values.push(`    (${sql(name)}, (SELECT cuisine_id FROM cuisines WHERE name = ${sql(cuisineOf(p))}),
      ${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}, ${sql(addressOf(p.address))}, ${sql(hoodOf(p.address))},
-     '$$', ${sql(url)}, ${sql(notes)})`);
+     '$$', ${sql(url)})`);
     }
   }
 
   fs.writeFileSync(path.join(dir, "spots.sql"), values.length ? `-- Location data (c) OpenStreetMap contributors, ODbL.
 -- price_level '$$' is a PLACEHOLDER and cuisine 'Other' means unknown: check both by hand.
 INSERT OR IGNORE INTO locations
-    (name, cuisine_id, latitude, longitude, address, neighbourhood, price_level, maps_url, notes)
+    (name, cuisine_id, latitude, longitude, address, neighbourhood, price_level, maps_url)
 VALUES
 ${values.join(",\n")};
 ` : "");

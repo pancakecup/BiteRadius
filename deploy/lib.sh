@@ -68,12 +68,24 @@ primary_container() {
   jq -cn --arg image "$1" --argjson env "$(env_json)" '{image:$image, containerPort:8080, environment:$env}'
 }
 
+# Task count limits, as JSON
+scaling_json() {
+  jq -cn --argjson min "$MIN_TASKS" --argjson max "$MAX_TASKS" '{minTaskCount:$min, maxTaskCount:$max}'
+}
+
+# Task size options, left out when blank (AWS then chooses)
+SIZE_ARGS=()
+[[ -n "${TASK_CPU:-}" ]]    && SIZE_ARGS+=(--cpu "$TASK_CPU")
+[[ -n "${TASK_MEMORY:-}" ]] && SIZE_ARGS+=(--memory "$TASK_MEMORY")
+
 # Every update sends the complete settings, so none depend on AWS keeping the previous ones.
 # Without USER_STORE and the task role, saved spots would go back to the container's own disk.
 update_service() {
   aws ecs update-express-gateway-service --service-arn "$(service_arn)" \
     --task-role-arn "$TASK_ROLE_ARN" \
-    --primary-container "$(primary_container "$1")" >/dev/null
+    --primary-container "$(primary_container "$1")" \
+    --scaling-target "$(scaling_json)" \
+    ${SIZE_ARGS[@]+"${SIZE_ARGS[@]}"} >/dev/null
 }
 
 # Find the public URL in the describe output without depending on its exact structure

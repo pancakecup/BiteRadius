@@ -77,7 +77,15 @@ jobs:
             else
               streak=0
             fi
-            if [ "$streak" -ge 24 ]; then echo "Version ${GITHUB_SHA::7} is live."; exit 0; fi
+            if [ "$streak" -ge 24 ]; then
+              echo "Version ${GITHUB_SHA::7} is live."
+              # /healthz does not touch DynamoDB, so read the user spots table once here.
+              if ! curl -fsS --max-time 15 --retry 3 -o /dev/null "https://$host/api/user-locations?include=others"; then
+                echo "::error::The new version is live but cannot read the user spots table."
+                exit 1
+              fi
+              exit 0
+            fi
             sleep 10
           done
           echo "::error::Version ${GITHUB_SHA::7} did not take over. AWS may have rolled it back."
