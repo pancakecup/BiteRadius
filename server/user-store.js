@@ -20,6 +20,101 @@
 const fs = require("fs");
 const path = require("path");
 
+// ---------------------------------------------------------------------------
+// PostgreSQL (shares the pg Pool created in server.js)
+// ---------------------------------------------------------------------------
+function createPostgresStore(pool) {
+  // Tables are created once, lazily, and every method waits for that to finish.
+  const ready = (async () => {
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS user_locations (
+        owner_id        TEXT             NOT NULL,
+        location_id     TEXT             NOT NULL PRIMARY KEY,
+        name            TEXT             NOT NULL,
+        cuisine         TEXT             NOT NULL,
+        price_level     TEXT             NOT NULL CHECK (price_level IN ('$', '$$', '$$$')),
+        latitude        DOUBLE PRECISION NOT NULL,
+        longitude       DOUBLE PRECISION NOT NULL,
+        address         TEXT             NOT NULL DEFAULT '',
+        neighbourhood   TEXT             NOT NULL DEFAULT '',
+        signature_dish  TEXT             NOT NULL DEFAULT '',
+        visibility      TEXT             NOT NULL CHECK (visibility IN ('public', 'private')),
+        created_at      TEXT             NOT NULL,
+        -- Moderation: set to TRUE by hand to show a public row to other users
+        approved        BOOLEAN          NOT NULL DEFAULT FALSE
+      )`);
+    await pool.query(
+      "CREATE INDEX IF NOT EXISTS idx_user_locations_owner ON user_locations(owner_id)"
+    );
+  })();
+  ready.catch(err => console.error("Failed to initialise user_locations table:", err));
+
+  const toItem = r => ({
+    ownerId: r.owner_id, locationId: r.location_id, name: r.name, cuisine: r.cuisine,
+    priceLevel: r.price_level, lat: Number(r.latitude), lng: Number(r.longitude),
+    address: r.address, neighbourhood: r.neighbourhood, signatureDish: r.signature_dish,
+    visibility: r.visibility, createdAt: r.created_at, approved: r.approved === true
+  });
+
+  return {
+    kind: "postgres",
+
+    async put(item) {
+      await ready;
+      await pool.query(
+        `INSERT INTO user_locations
+           (owner_id, location_id, name, cuisine, price_level, latitude, longitude,
+            address, neighbourhood, signature_dish, visibility, created_at)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
+        [item.ownerId, item.locationId, item.name, item.cuisine, item.priceLevel,
+         item.lat, item.lng, item.address, item.neighbourhood, item.signatureDish,
+         item.visibility, item.createdAt]
+      );
+    },
+
+    async listMine(ownerId) {
+      await ready;
+      const { rows } = await pool.query(
+        "SELECT * FROM user_locations WHERE owner_id = $1 ORDER BY created_at", [ownerId]
+      );
+      return rows.map(toItem);
+    },
+
+    async listOthers(ownerId) {
+      await ready;
+      const { rows } = await pool.query(
+        `SELECT * FROM user_locations
+         WHERE visibility = 'public' AND owner_id <> $1 AND approved = TRUE
+         ORDER BY created_at`, [ownerId || ""]
+      );
+      return rows.map(toItem);
+    },
+
+    async countPending() {
+      await ready;
+      const { rows } = await pool.query(
+        `SELECT COUNT(*) AS n FROM user_locations
+         WHERE visibility = 'public' AND approved = FALSE`
+      );
+      return Number(rows[0].n); // COUNT(*) comes back as a string in pg
+    },
+
+    // The owner is part of the WHERE clause, so nobody can delete someone else's row
+    async remove(ownerId, locationId) {
+      await ready;
+      const r = await pool.query(
+        "DELETE FROM user_locations WHERE owner_id = $1 AND location_id = $2",
+        [ownerId, locationId]
+      );
+      return r.rowCount > 0;
+    }
+  };
+}
+
+// ---------------------------------------------------------------------------
+// SQLite (local development only)
+// ---------------------------------------------------------------------------
+/*
 function createSqliteStore(dbPath) {
   const { DatabaseSync } = require("node:sqlite");
   fs.mkdirSync(path.dirname(dbPath), { recursive: true });
@@ -39,12 +134,10 @@ function createSqliteStore(dbPath) {
       signature_dish  TEXT    NOT NULL DEFAULT '',
       visibility      TEXT    NOT NULL CHECK (visibility IN ('public', 'private')),
       created_at      TEXT    NOT NULL,
-      -- Moderation: set to 1 by hand to show a public row to other users
       approved        INTEGER NOT NULL DEFAULT 0 CHECK (approved IN (0, 1))
     );
     CREATE INDEX IF NOT EXISTS idx_user_locations_owner ON user_locations(owner_id);
   `);
-  // Databases made before approval existed: their shared spots start as waiting
   if (!db.prepare("PRAGMA table_info(user_locations)").all().some(c => c.name === "approved")) {
     db.exec("ALTER TABLE user_locations ADD COLUMN approved INTEGER NOT NULL DEFAULT 0 CHECK (approved IN (0, 1))");
   }
@@ -74,19 +167,19 @@ function createSqliteStore(dbPath) {
     async listMine(ownerId) { return mine.all(ownerId).map(toItem); },
     async listOthers(ownerId) { return others.all(ownerId || "").map(toItem); },
     async countPending() { return pending.get().n; },
-    // The owner is part of the WHERE clause, so nobody can delete someone else's row
     async remove(ownerId, locationId) { return del.run(ownerId, locationId).changes > 0; }
   };
 }
-
+*/
+// ---------------------------------------------------------------------------
+// DynamoDB (unchanged)
+// ---------------------------------------------------------------------------
 function createDynamoStore(table) {
-  // Loaded here so that local SQLite runs never load the SDK
   const { DynamoDBClient } = require("@aws-sdk/client-dynamodb");
   const { DynamoDBDocumentClient, PutCommand, QueryCommand, ScanCommand, DeleteCommand } =
     require("@aws-sdk/lib-dynamodb");
   const ddb = DynamoDBDocumentClient.from(new DynamoDBClient({}));
 
-  // Reads every page, oldest first (the same order as the SQLite adapter)
   async function readAll(Command, input) {
     const items = []; let key;
     do {
@@ -99,8 +192,6 @@ function createDynamoStore(table) {
   return {
     kind: `dynamodb (${table})`,
     async put(item) { await ddb.send(new PutCommand({ TableName: table, Item: item })); },
-
-    // Consistent read: the duplicate check and the per-owner limit must see a spot saved a moment ago
     async listMine(ownerId) {
       return readAll(QueryCommand, {
         KeyConditionExpression: "ownerId = :o",
@@ -108,22 +199,18 @@ function createDynamoStore(table) {
         ConsistentRead: true
       });
     },
-
-    // shortcut: reads the whole table on every call, add an index on visibility past a few thousand rows
     async listOthers(ownerId) {
       return readAll(ScanCommand, {
         FilterExpression: "visibility = :p AND ownerId <> :o AND approved = :t",
         ExpressionAttributeValues: { ":p": "public", ":o": ownerId || "", ":t": true }
       });
     },
-
     async countPending() {
       return (await readAll(ScanCommand, {
         FilterExpression: "visibility = :p AND (attribute_not_exists(approved) OR approved <> :t)",
         ExpressionAttributeValues: { ":p": "public", ":t": true }
       })).length;
     },
-
     async remove(ownerId, locationId) {
       const r = await ddb.send(new DeleteCommand({
         TableName: table, Key: { ownerId, locationId }, ReturnValues: "ALL_OLD"
@@ -133,13 +220,19 @@ function createDynamoStore(table) {
   };
 }
 
-function createUserStore() {
-  const which = (process.env.USER_STORE || "sqlite").toLowerCase();
+// createUserStore(pool): pass the pg Pool from server.js.
+// USER_STORE = postgres | sqlite | dynamodb. Default: postgres when a pool is given, else sqlite.
+function createUserStore(pool) {
+  const which = (process.env.USER_STORE || (pool && process.env.DATABASE_URL ? "postgres" : "sqlite")).toLowerCase();
+  if (which === "postgres") {
+    if (!pool) throw new Error("USER_STORE=postgres needs a pg Pool: createUserStore(pool)");
+    return createPostgresStore(pool);
+  }
   if (which === "dynamodb") return createDynamoStore(process.env.USER_TABLE || "biteradius-user-locations");
   if (which === "sqlite") {
     return createSqliteStore(process.env.USER_DB_PATH || path.join(__dirname, "data", "user-locations.db"));
   }
-  throw new Error(`Unknown USER_STORE "${which}" (use sqlite or dynamodb)`);
+  throw new Error(`Unknown USER_STORE "${which}" (use postgres, sqlite or dynamodb)`);
 }
 
 module.exports = { createUserStore };
