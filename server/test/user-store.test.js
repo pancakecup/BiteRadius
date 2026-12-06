@@ -33,3 +33,37 @@ test("remove says whether a row was deleted, using the owner in the key", async 
   assert.strictEqual(await store.remove("d_a", "2"), false);
   assert.deepStrictEqual(sent[0].Key, { ownerId: "d_a", locationId: "1" });
 });
+
+// ----- Admin methods -----
+const queued = (locationId, staged) => ({ ownerId: "d_o" + locationId, locationId, createdAt: "2026-01", staged });
+
+test("admin methods find the owner with a Scan, then update or delete by the full key", async () => {
+  {
+    const { store, sent } = storeReplying({ Items: [queued("1")] }, {});
+    assert.strictEqual(await store.setStaged("1", true), true);
+    assert.deepStrictEqual(sent[0].ExpressionAttributeValues[":id"], "1");
+    assert.deepStrictEqual(sent[1].Key, { ownerId: "d_o1", locationId: "1" });
+    assert.strictEqual(sent[1].UpdateExpression, "SET staged = :s");
+  }
+  {
+    const { store, sent } = storeReplying({ Items: [] });
+    assert.strictEqual(await store.adminRemove("gone"), false);
+    assert.strictEqual(sent.length, 1, "nothing deleted when the spot is not in the queue");
+  }
+  {
+    const { store, sent } = storeReplying({ Items: [queued("2")] }, {});
+    assert.strictEqual(await store.adminRemove("2"), true);
+    assert.deepStrictEqual(sent[1].Key, { ownerId: "d_o2", locationId: "2" });
+  }
+});
+
+test("Upload approves each staged spot and returns the count; listQueue fills in defaults", async () => {
+  const { store, sent } = storeReplying({ Items: [queued("1", true), queued("2", true)] }, {}, {});
+  assert.strictEqual(await store.publishStaged(), 2);
+  assert.match(sent[0].FilterExpression, /staged = :s/);
+  assert.deepStrictEqual(sent.slice(1).map(i => [i.Key.locationId, i.ExpressionAttributeValues]),
+    [["1", { ":t": true, ":f": false }], ["2", { ":t": true, ":f": false }]]);
+
+  const { store: s2 } = storeReplying({ Items: [queued("3")] });
+  assert.deepStrictEqual((await s2.listQueue()).map(i => [i.staged, i.approved]), [[false, false]]);
+});

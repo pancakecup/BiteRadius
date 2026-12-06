@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>BiteRadius admin</title>
+  <style>
+    :root {
+      --cream: #FFFBEB; --charcoal: #111827; --tomato: #DC2626; --saffron: #F59E0B;
+      --white: #FFFFFF; --muted: #6B7280; --green: #15803D; --line: #E5E7EB;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--cream); color: var(--charcoal); line-height: 1.5;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    header { background: var(--charcoal); color: var(--white); padding: 16px 24px; }
+    header h1 { margin: 0; font-size: 1.4rem; }
+    header a { color: var(--saffron); }
+    main { max-width: 900px; margin: 0 auto; padding: 16px 24px 48px; }
+    section { background: var(--white); border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; margin-top: 20px; }
+    .section-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+    .section-head h2 { margin: 0; font-size: 1.15rem; flex: 1 1 auto; }
+    .note { color: var(--muted); font-size: 0.9rem; margin: 6px 0 0; }
+    button {
+      font: inherit; padding: 6px 14px; border-radius: 6px; cursor: pointer;
+      border: 1px solid var(--charcoal); background: var(--white); color: var(--charcoal);
+    }
+    button.primary { background: var(--charcoal); color: var(--white); }
+    button.danger { border-color: var(--tomato); color: var(--tomato); }
+    button:disabled { opacity: 0.5; cursor: default; }
+    ul { list-style: none; margin: 12px 0 0; padding: 0; }
+    .health li { display: flex; gap: 12px; align-items: baseline; padding: 6px 0; border-top: 1px solid var(--line); }
+    .badge { flex: 0 0 auto; min-width: 92px; text-align: center; font-size: 0.8rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+    .badge.ok { background: #DCFCE7; color: var(--green); }
+    .badge.fail { background: #FEE2E2; color: var(--tomato); }
+    .badge.off { background: #F3F4F6; color: var(--muted); }
+    .health .name { font-weight: 600; min-width: 170px; }
+    .spot { display: flex; gap: 16px; justify-content: space-between; padding: 12px 0; border-top: 1px solid var(--line); }
+    .spot .info { min-width: 0; }
+    .spot .name { font-weight: 600; }
+    .spot .meta { color: var(--muted); font-size: 0.9rem; }
+    .spot .warn { color: #92400E; background: #FEF3C7; border-radius: 6px; padding: 2px 8px; font-size: 0.9rem; display: inline-block; margin-top: 4px; }
+    .spot .actions { display: flex; gap: 8px; align-items: flex-start; flex: 0 0 auto; }
+    .empty { color: var(--muted); padding: 8px 0 0; }
+    #message { min-height: 1.5em; margin: 16px 0 0; font-weight: 500; }
+    #message.error { color: var(--tomato); }
+    @media (max-width: 600px) { .spot { flex-direction: column; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>BiteRadius admin</h1>
+    <a href="/">Back to the map</a>
+  </header>
+
+  <main>
+    <p id="message" role="status" aria-live="polite"></p>
+
+    <section aria-labelledby="health-title">
+      <div class="section-head">
+        <h2 id="health-title">Service health</h2>
+        <button type="button" id="refresh-btn">Refresh</button>
+      </div>
+      <p class="note" id="health-time">Checking&hellip;</p>
+      <ul class="health" id="health-list"></ul>
+    </section>
+
+    <section aria-labelledby="staged-title">
+      <div class="section-head">
+        <h2 id="staged-title">Ready to push</h2>
+        <button type="button" id="clear-btn">Clear queue</button>
+        <button type="button" id="upload-btn" class="primary">Upload</button>
+      </div>
+      <p class="note">Accepted spots. Upload makes all of them visible to every user at once.</p>
+      <ul id="staged-list"></ul>
+    </section>
+
+    <section aria-labelledby="waiting-title">
+      <div class="section-head">
+        <h2 id="waiting-title">Waiting for review</h2>
+      </div>
+      <p class="note">Shared spots from users. Accept a spot if it looks like a real food business at that pin
+        and none of its text is offensive, promotional or personal.</p>
+      <ul id="waiting-list"></ul>
+    </section>
+  </main>
+
+  <script src="/js/util.js"></script>
+  <script src="/admin/admin.js"></script>
+</body>
+</html>

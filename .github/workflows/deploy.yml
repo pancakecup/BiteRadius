@@ -33,6 +33,9 @@ jobs:
           npm ci
           node --check server.js
           node --check user-store.js
+          node --check admin.js
+          node --check health.js
+          node --check http-utils.js
 
       - name: Configure AWS credentials (OIDC)
         uses: aws-actions/configure-aws-credentials@v4
@@ -58,6 +61,8 @@ jobs:
         env:
           REPO: ${{ steps.ecr.outputs.registry }}/${{ secrets.ECR_REPOSITORY }}
           ECS_SERVICE_ARN: ${{ secrets.ECS_SERVICE_ARN }}
+          # Every update replaces all env vars, so without this secret the admin page turns off
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
         run: |
           # Sends the image with the task role and the settings in deploy/config.env
           source deploy/lib.sh

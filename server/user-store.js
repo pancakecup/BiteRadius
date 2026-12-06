@@ -13,10 +13,15 @@
 //
 // Items use the same camelCase field names as /api/locations:
 //   { ownerId, locationId, name, cuisine, priceLevel, lat, lng, address, neighbourhood,
-//     signatureDish, visibility: "public"|"private", createdAt, approved }
+//     signatureDish, visibility: "public"|"private", createdAt, approved, staged }
 //
-// A public spot is shown to other users only once a team member sets approved (see README.md).
-// New rows have no approval.
+// A public spot is shown to other users only once approved. New rows have no approval.
+// Moderation states of a public spot (the admin page, server/admin.js):
+//   waiting for review  staged false, approved false
+//   ready to push       staged true,  approved false
+//   live                staged false, approved true
+// The admin methods (listQueue, setStaged, publishStaged, clearStaged, adminRemove) only ever
+// touch public spots that are not live, and address them by locationId alone.
 const fs = require("fs");
 const path = require("path");
 
@@ -43,6 +48,15 @@ function createPostgresStore(pool) {
         -- Moderation: set to TRUE by hand to show a public row to other users
         approved        BOOLEAN          NOT NULL DEFAULT FALSE
       )`);
+    // Added with the admin page: accepted by the admin, waiting for Upload. If this fails (for example
+    // the DB user does not own the table), only the admin writes break; user spots keep working.
+    try {
+      await pool.query(
+        "ALTER TABLE user_locations ADD COLUMN IF NOT EXISTS staged BOOLEAN NOT NULL DEFAULT FALSE"
+      );
+    } catch (err) {
+      console.error("Could not add the staged column; the admin page will fail until it exists:", err.message);
+    }
     await pool.query(
       "CREATE INDEX IF NOT EXISTS idx_user_locations_owner ON user_locations(owner_id)"
     );
@@ -53,8 +67,12 @@ function createPostgresStore(pool) {
     ownerId: r.owner_id, locationId: r.location_id, name: r.name, cuisine: r.cuisine,
     priceLevel: r.price_level, lat: Number(r.latitude), lng: Number(r.longitude),
     address: r.address, neighbourhood: r.neighbourhood, signatureDish: r.signature_dish,
-    visibility: r.visibility, createdAt: r.created_at, approved: r.approved === true
+    visibility: r.visibility, createdAt: r.created_at, approved: r.approved === true,
+    staged: r.staged === true
   });
+
+  // Public spots that are not live yet: the only rows the admin methods may change
+  const QUEUE = "visibility = 'public' AND approved = FALSE";
 
   return {
     kind: "postgres",
@@ -105,6 +123,49 @@ function createPostgresStore(pool) {
       const r = await pool.query(
         "DELETE FROM user_locations WHERE owner_id = $1 AND location_id = $2",
         [ownerId, locationId]
+      );
+      return r.rowCount > 0;
+    },
+
+    // ----- Admin -----
+    async listQueue() {
+      await ready;
+      const { rows } = await pool.query(
+        `SELECT * FROM user_locations WHERE ${QUEUE} ORDER BY created_at`
+      );
+      return rows.map(toItem);
+    },
+
+    async setStaged(locationId, staged) {
+      await ready;
+      const r = await pool.query(
+        `UPDATE user_locations SET staged = $2 WHERE location_id = $1 AND ${QUEUE}`,
+        [locationId, staged === true]
+      );
+      return r.rowCount > 0;
+    },
+
+    // One statement, so it is all or nothing
+    async publishStaged() {
+      await ready;
+      const r = await pool.query(
+        `UPDATE user_locations SET approved = TRUE, staged = FALSE WHERE staged = TRUE AND ${QUEUE}`
+      );
+      return r.rowCount;
+    },
+
+    async clearStaged() {
+      await ready;
+      const r = await pool.query(
+        `UPDATE user_locations SET staged = FALSE WHERE staged = TRUE AND ${QUEUE}`
+      );
+      return r.rowCount;
+    },
+
+    async adminRemove(locationId) {
+      await ready;
+      const r = await pool.query(
+        `DELETE FROM user_locations WHERE location_id = $1 AND ${QUEUE}`, [locationId]
       );
       return r.rowCount > 0;
     }
@@ -175,7 +236,7 @@ function createPostgresStore(pool) {
 // ---------------------------------------------------------------------------
 function createDynamoStore(table) {
   const { DynamoDBClient } = require("@aws-sdk/client-dynamodb");
-  const { DynamoDBDocumentClient, PutCommand, QueryCommand, ScanCommand, DeleteCommand } =
+  const { DynamoDBDocumentClient, PutCommand, QueryCommand, ScanCommand, DeleteCommand, UpdateCommand } =
     require("@aws-sdk/lib-dynamodb");
   const ddb = DynamoDBDocumentClient.from(new DynamoDBClient({}));
 
@@ -186,6 +247,29 @@ function createDynamoStore(table) {
       items.push(...(r.Items || [])); key = r.LastEvaluatedKey;
     } while (key);
     return items.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  }
+
+  // Public spots that are not live yet ("approved" absent means not approved)
+  const QUEUE = "visibility = :p AND (attribute_not_exists(approved) OR approved <> :t)";
+  const QUEUE_VALUES = { ":p": "public", ":t": true };
+  const queue = (extra = "", values = {}) => readAll(ScanCommand, {
+    FilterExpression: QUEUE + extra, ExpressionAttributeValues: { ...QUEUE_VALUES, ...values }
+  });
+  const stagedQueue = () => queue(" AND staged = :s", { ":s": true });
+  // The admin knows only locationId, and the key needs ownerId: find it with a Scan
+  // (fine at class scale, like listOthers)
+  const findQueued = async locationId => (await queue(" AND locationId = :id", { ":id": locationId }))[0];
+  // Not atomic: a failure halfway leaves the rest unchanged, and the count says how many were done
+  async function updateEach(items, update, values) {
+    let n = 0;
+    for (const { ownerId, locationId } of items) {
+      await ddb.send(new UpdateCommand({
+        TableName: table, Key: { ownerId, locationId },
+        UpdateExpression: update, ExpressionAttributeValues: values
+      }));
+      n++;
+    }
+    return n;
   }
 
   return {
@@ -215,6 +299,29 @@ function createDynamoStore(table) {
         TableName: table, Key: { ownerId, locationId }, ReturnValues: "ALL_OLD"
       }));
       return !!r.Attributes;
+    },
+
+    // ----- Admin -----
+    async listQueue() {
+      return (await queue()).map(i => ({ ...i, approved: false, staged: i.staged === true }));
+    },
+    async setStaged(locationId, staged) {
+      const item = await findQueued(locationId);
+      if (!item) return false;
+      await updateEach([item], "SET staged = :s", { ":s": staged === true });
+      return true;
+    },
+    async publishStaged() {
+      return updateEach(await stagedQueue(), "SET approved = :t, staged = :f", { ":t": true, ":f": false });
+    },
+    async clearStaged() {
+      return updateEach(await stagedQueue(), "SET staged = :f", { ":f": false });
+    },
+    async adminRemove(locationId) {
+      const item = await findQueued(locationId);
+      if (!item) return false;
+      await ddb.send(new DeleteCommand({ TableName: table, Key: { ownerId: item.ownerId, locationId } }));
+      return true;
     }
   };
 }
