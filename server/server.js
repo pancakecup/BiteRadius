@@ -20,18 +20,28 @@ if (!SITE_DIR) throw new Error("Could not find the site/ folder");
 if (!process.env.DATABASE_URL) {
   throw new Error("DATABASE_URL is not set. Example: postgres://user:password@host:5432/dbname");
 }
-// SSL is on for RDS hosts, or when DB_SSL=1. A local Postgres usually has no SSL.
-const useSsl = process.env.DB_SSL === "1" || /rds\.amazonaws\.com/.test(process.env.DATABASE_URL);
+// Remove any sslmode=... from the URL so it can't override the ssl option below
+const dbUrl = process.env.DATABASE_URL
+  .replace(/([?&])sslmode=[^&]*&?/, "$1")
+  .replace(/[?&]$/, "");
 
+// SSL is on for RDS hosts, or when DB_SSL=1. A local Postgres usually has no SSL.
+const useSsl = process.env.DB_SSL === "1" || /rds\.amazonaws\.com/.test(dbUrl);
+
+// Verify against Amazon's CA bundle when it is in the image. If it can't be read, still
+// encrypt the connection (without verifying) instead of crashing.
 const caPath = path.join(__dirname, "certs", "rds-ca.pem");
-const ssl = useSsl
-  ? (fs.existsSync(caPath) ? { ca: fs.readFileSync(caPath), rejectUnauthorized: true }
-                           : { rejectUnauthorized: false })
-  : false;
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-  ssl: useSsl ? { rejectUnauthorized: false } : false
-});
+let ssl = false;
+if (useSsl) {
+  try {
+    ssl = { ca: fs.readFileSync(caPath), rejectUnauthorized: true };
+  } catch (err) {
+    console.warn(`RDS CA bundle not readable (${err.code}); using encrypted connection without verification`);
+    ssl = { rejectUnauthorized: false };
+  }
+}
+
+const pool = new Pool({ connectionString: dbUrl, ssl });
 // Without this handler an idle-connection error can crash the whole process.
 pool.on("error", err => console.error("Idle PG client error:", err));
 
