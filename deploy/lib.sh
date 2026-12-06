@@ -36,7 +36,7 @@ EXEC_ROLE_NAME="$APP_NAME-task-execution-role"
 INFRA_ROLE_NAME="$APP_NAME-express-infra-role"
 GH_ROLE_NAME="$APP_NAME-github-deploy-role"
 TASK_ROLE_NAME="$APP_NAME-task-role"
-USER_TABLE="$APP_NAME-user-locations"
+USER_TABLE="$APP_NAME-user-locations"   # only used by policy templates (DynamoDB); the app now uses Postgres
 EXEC_ROLE_ARN="arn:aws:iam::$ACCOUNT_ID:role/$EXEC_ROLE_NAME"
 INFRA_ROLE_ARN="arn:aws:iam::$ACCOUNT_ID:role/$INFRA_ROLE_NAME"
 GH_ROLE_ARN="arn:aws:iam::$ACCOUNT_ID:role/$GH_ROLE_NAME"
@@ -58,14 +58,20 @@ service_arn() {
 env_json() {
   jq -cn \
     --arg walk "$WALK_M_PER_MIN" --arg detour "$DETOUR_FACTOR" --arg banner "$BANNER_TEXT" --arg proxy "$TRUST_PROXY" \
-    --arg table "$USER_TABLE" --arg region "$AWS_REGION" \
     '[{name:"WALK_M_PER_MIN",value:$walk},{name:"DETOUR_FACTOR",value:$detour},{name:"BANNER_TEXT",value:$banner},{name:"TRUST_PROXY",value:$proxy},
-      {name:"USER_STORE",value:"dynamodb"},{name:"USER_TABLE",value:$table},{name:"AWS_REGION",value:$region}]'
+      {name:"USER_STORE",value:"postgres"}]'
+}
+
+# Secrets injected by ECS from Secrets Manager (the database URL is never a plain environment variable)
+secrets_json() {
+  [[ -n "${POSTGRESQL_ARN:-}" ]] || fail "POSTGRESQL_ARN is not set in deploy/config.env"
+  jq -cn --arg arn "$POSTGRESQL_ARN" '[{name:"DATABASE_URL",valueFrom:$arn}]'
 }
 
 # The complete container definition for an image
 primary_container() {
-  jq -cn --arg image "$1" --argjson env "$(env_json)" '{image:$image, containerPort:8080, environment:$env}'
+  jq -cn --arg image "$1" --argjson env "$(env_json)" --argjson secrets "$(secrets_json)" \
+    '{image:$image, containerPort:8080, environment:$env, secrets:$secrets}'
 }
 
 # Task count limits, as JSON
@@ -79,7 +85,7 @@ SIZE_ARGS=()
 [[ -n "${TASK_MEMORY:-}" ]] && SIZE_ARGS+=(--memory "$TASK_MEMORY")
 
 # Every update sends the complete settings, so none depend on AWS keeping the previous ones.
-# Without USER_STORE and the task role, saved spots would go back to the container's own disk.
+# Without USER_STORE=postgres and the DATABASE_URL secret, the server could not reach RDS.
 update_service() {
   aws ecs update-express-gateway-service --service-arn "$(service_arn)" \
     --task-role-arn "$TASK_ROLE_ARN" \
