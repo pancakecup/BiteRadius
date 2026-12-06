@@ -114,7 +114,7 @@ function createPostgresStore(pool) {
 // ---------------------------------------------------------------------------
 // SQLite (local development only)
 // ---------------------------------------------------------------------------
-function createSqliteStore(dbPath) {
+/*function createSqliteStore(dbPath) {
   const { DatabaseSync } = require("node:sqlite");
   fs.mkdirSync(path.dirname(dbPath), { recursive: true });
   const db = new DatabaseSync(dbPath);
@@ -169,7 +169,7 @@ function createSqliteStore(dbPath) {
     async remove(ownerId, locationId) { return del.run(ownerId, locationId).changes > 0; }
   };
 }
-
+*/
 // ---------------------------------------------------------------------------
 // DynamoDB (unchanged)
 // ---------------------------------------------------------------------------
