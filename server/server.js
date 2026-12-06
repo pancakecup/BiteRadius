@@ -22,6 +22,12 @@ if (!process.env.DATABASE_URL) {
 }
 // SSL is on for RDS hosts, or when DB_SSL=1. A local Postgres usually has no SSL.
 const useSsl = process.env.DB_SSL === "1" || /rds\.amazonaws\.com/.test(process.env.DATABASE_URL);
+
+const caPath = path.join(__dirname, "certs", "rds-ca.pem");
+const ssl = useSsl
+  ? (fs.existsSync(caPath) ? { ca: fs.readFileSync(caPath), rejectUnauthorized: true }
+                           : { rejectUnauthorized: false })
+  : false;
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: useSsl ? { rejectUnauthorized: false } : false
