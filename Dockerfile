@@ -15,6 +15,7 @@ COPY --from=build /app/node_modules ./node_modules
 COPY server/package*.json ./
 COPY server/server.js server/user-store.js server/same-place.js ./
 COPY site ./site
+ADD https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem /app/certs/rds-ca.pem
 USER node
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s \
