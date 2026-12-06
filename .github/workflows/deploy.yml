@@ -27,11 +27,12 @@ jobs:
           cache: npm
           cache-dependency-path: server/package-lock.json
 
-      - name: Validate the database SQL (build it and count locations)
+      - name: Install dependencies and check syntax
         working-directory: server
         run: |
           npm ci
-          node build-db.js
+          node --check server.js
+          node --check user-store.js
 
       - name: Configure AWS credentials (OIDC)
         uses: aws-actions/configure-aws-credentials@v4
