@@ -4,12 +4,11 @@
 // Cognito sign-in is added), so the identity source can change without touching the data.
 //
 // Two interchangeable adapters with the same async interface:
-//   USER_STORE=sqlite   (default) writable SQLite file, USER_DB_PATH or server/data/user-locations.db.
-//                       Good for local runs and Docker with a volume. NOT for ECS: Fargate disks are
-//                       ephemeral and not shared between tasks.
+//   USER_STORE=postgres (default) table user_locations in the shared pg Pool (DATABASE_URL). Used on ECS (RDS).
 //   USER_STORE=dynamodb DynamoDB table USER_TABLE (default biteradius-user-locations), partition key
-//                       ownerId, sort key locationId. Used on ECS: deploy/05-setup-dynamodb.sh creates
-//                       the table and the task role.
+//                       ownerId, sort key locationId. Not used by the current deploy;
+//                       deploy/05-setup-dynamodb.sh creates the table and the task role.
+// (A SQLite adapter exists below but is commented out; USER_STORE=sqlite throws a clear error.)
 //
 // Items use the same camelCase field names as /api/locations:
 //   { ownerId, locationId, name, cuisine, priceLevel, lat, lng, address, neighbourhood,
@@ -327,18 +326,18 @@ function createDynamoStore(table) {
 }
 
 // createUserStore(pool): pass the pg Pool from server.js.
-// USER_STORE = postgres | sqlite | dynamodb. Default: postgres when a pool is given, else sqlite.
+// USER_STORE = postgres | dynamodb. Default: postgres. (The SQLite adapter is commented out above.)
 function createUserStore(pool) {
-  const which = (process.env.USER_STORE || (pool && process.env.DATABASE_URL ? "postgres" : "sqlite")).toLowerCase();
+  const which = (process.env.USER_STORE || "postgres").toLowerCase();
   if (which === "postgres") {
     if (!pool) throw new Error("USER_STORE=postgres needs a pg Pool: createUserStore(pool)");
     return createPostgresStore(pool);
   }
   if (which === "dynamodb") return createDynamoStore(process.env.USER_TABLE || "biteradius-user-locations");
   if (which === "sqlite") {
-    return createSqliteStore(process.env.USER_DB_PATH || path.join(__dirname, "data", "user-locations.db"));
+    throw new Error('USER_STORE=sqlite is no longer supported (its adapter is commented out in user-store.js). Use USER_STORE=postgres with DATABASE_URL set, or USER_STORE=dynamodb.');
   }
-  throw new Error(`Unknown USER_STORE "${which}" (use postgres, sqlite or dynamodb)`);
+  throw new Error(`Unknown USER_STORE "${which}" (use postgres or dynamodb)`);
 }
 
 module.exports = { createUserStore };

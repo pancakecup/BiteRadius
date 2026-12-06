@@ -1,47 +1,49 @@
-// Fails when biteradius.sql holds the same place twice: the same Google place ID, or two rows
-// within SAME_PLACE_RADIUS_M whose names share a word (see same-place.js).
-// Two rows that really are different places are excused with a comment anywhere in the .sql:
-//   -- not-a-duplicate: Name A | Name B
+// Fails when the team picks (v_locations in Postgres) hold the same place twice: the same Google
+// place ID, or two rows within SAME_PLACE_RADIUS_M whose names share a word (see same-place.js).
+// Needs DATABASE_URL (the RDS database, or any Postgres with the team picks); skipped without it,
+// because biteradius.sql, the old source of the picks, no longer exists.
+// Two rows that really are different places are excused with a line in server/test/not-a-duplicate.txt:
+//   Name A | Name B
 // Run with: npm test
 const test = require("node:test");
 const assert = require("node:assert");
 const fs = require("fs");
-const os = require("os");
 const path = require("path");
-const { DatabaseSync } = require("node:sqlite");
-const { buildDb } = require("../build-db");
+const { Pool } = require("pg");
 const { samePlace, nameWords } = require("../same-place");
 
-const SQL_PATH = path.join(__dirname, "..", "data", "biteradius.sql");
+const EXCEPTIONS_PATH = path.join(__dirname, "not-a-duplicate.txt");
 
-function readCurated() {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "biteradius-dup-"));
-  const dbPath = path.join(tmp, "spots.db");
+async function readCurated() {
+  const url = process.env.DATABASE_URL;
+  // RDS needs SSL; this test only reads names and coordinates, so it does not verify the certificate
+  const ssl = process.env.DB_SSL === "1" || /rds\.amazonaws\.com/.test(url) ? { rejectUnauthorized: false } : false;
+  const pool = new Pool({ connectionString: url.replace(/([?&])sslmode=[^&]*&?/, "$1").replace(/[?&]$/, ""), ssl });
   try {
-    buildDb(SQL_PATH, dbPath);
-    const db = new DatabaseSync(dbPath, { readOnly: true });
-    const rows = db.prepare(
-      "SELECT name, latitude AS lat, longitude AS lng, maps_url AS mapsUrl FROM locations").all();
-    db.close();
-    return rows;
+    const { rows } = await pool.query(
+      "SELECT name, latitude AS lat, longitude AS lng, maps_url AS \"mapsUrl\" FROM v_locations");
+    return rows.map(r => ({ ...r, lat: Number(r.lat), lng: Number(r.lng) }));
   } finally {
-    fs.rmSync(tmp, { recursive: true, force: true });
+    await pool.end();
   }
 }
 
 const pairKey = (a, b) => [a, b].map(s => s.trim().toLowerCase()).sort().join(" | ");
 
-function readExceptions(sql) {
+function readExceptions() {
+  if (!fs.existsSync(EXCEPTIONS_PATH)) return new Set();
   const keys = new Set();
-  for (const m of sql.matchAll(/^\s*--\s*not-a-duplicate:\s*(.+?)\s*\|\s*(.+?)\s*$/gm)) {
+  for (const m of fs.readFileSync(EXCEPTIONS_PATH, "utf8").matchAll(/^\s*([^#|\n]+?)\s*\|\s*(.+?)\s*$/gm)) {
     keys.add(pairKey(m[1], m[2]));
   }
   return keys;
 }
 
-test("biteradius.sql has no place entered twice", () => {
-  const rows = readCurated();
-  const exceptions = readExceptions(fs.readFileSync(SQL_PATH, "utf8"));
+test("the team picks have no place entered twice", {
+  skip: process.env.DATABASE_URL ? false : "DATABASE_URL is not set (set it to check the real team picks)"
+}, async () => {
+  const rows = await readCurated();
+  const exceptions = readExceptions();
   const found = [];
   for (let i = 0; i < rows.length; i++) {
     for (let j = i + 1; j < rows.length; j++) {
@@ -52,8 +54,8 @@ test("biteradius.sql has no place entered twice", () => {
     }
   }
   assert.deepStrictEqual(found, [],
-    "Remove one row of each pair, or if they really are two places add to biteradius.sql:\n" +
-    "  -- not-a-duplicate: Name A | Name B");
+    "Delete one row of each pair, or if they really are two places add a line to server/test/not-a-duplicate.txt:\n" +
+    "  Name A | Name B");
 });
 
 test("name words drop branch tags, accents and filler words", () => {
