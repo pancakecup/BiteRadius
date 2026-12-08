@@ -11,11 +11,11 @@ aws ecr describe-images --repository-name "$APP_NAME" --image-ids imageTag="$TAG
 role_exists "$TASK_ROLE_NAME" || fail "Role $TASK_ROLE_NAME not found. Run deploy/05-setup-dynamodb.sh first."
 PRIMARY="$(primary_container "$REPO_URI:$TAG")"
 
-log "Creating Express Mode service '$APP_NAME'"
+log "Creating Express Mode service '$SERVICE_NAME'"
 OUT=""
 for attempt in 1 2 3 4; do
   if OUT="$(aws ecs create-express-gateway-service \
-        --service-name "$APP_NAME" \
+        --service-name "$SERVICE_NAME" \
         --execution-role-arn "$EXEC_ROLE_ARN" \
         --infrastructure-role-arn "$INFRA_ROLE_ARN" \
         --task-role-arn "$TASK_ROLE_ARN" \
@@ -40,7 +40,7 @@ echo "$ARN" > "$SERVICE_ARN_FILE"
 echo "Service ARN: $ARN"
 
 log "Waiting for the service to become stable (a few minutes)"
-aws ecs wait services-stable --cluster default --services "$APP_NAME" || \
+aws ecs wait services-stable --cluster default --services "$SERVICE_NAME" || \
   echo "Still not stable after the waiter timeout; check: deploy/status.sh"
 
 echo

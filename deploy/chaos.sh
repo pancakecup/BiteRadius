@@ -5,7 +5,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 need curl
 
 task_arns() {
-  aws ecs list-tasks --cluster default --service-name "$APP_NAME" --desired-status RUNNING \
+  aws ecs list-tasks --cluster default --service-name "$SERVICE_NAME" --desired-status RUNNING \
     --query 'taskArns' --output text | tr -d '\r' | tr '\t' '\n' | grep '^arn:' || true
 }
 

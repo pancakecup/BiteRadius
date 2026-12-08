@@ -43,7 +43,7 @@ GH_ROLE_ARN="arn:aws:iam::$ACCOUNT_ID:role/$GH_ROLE_NAME"
 TASK_ROLE_ARN="arn:aws:iam::$ACCOUNT_ID:role/$TASK_ROLE_NAME"
 
 SERVICE_ARN_FILE="$DEPLOY_DIR/.service-arn"
-EXPECTED_SERVICE_ARN="arn:aws:ecs:$AWS_REGION:$ACCOUNT_ID:service/default/$APP_NAME"
+EXPECTED_SERVICE_ARN="arn:aws:ecs:$AWS_REGION:$ACCOUNT_ID:service/default/$SERVICE_NAME"
 
 # The service ARN comes from $ECS_SERVICE_ARN, or the file written by 03-create-service.sh,
 # or (since the service name is fixed) the expected ARN.
@@ -123,7 +123,7 @@ service_url_text() {
 # Fill __PLACEHOLDERS__ in a policy template and print the result
 render() {
   sed -e "s|__ACCOUNT_ID__|$ACCOUNT_ID|g" -e "s|__REGION__|$AWS_REGION|g" \
-      -e "s|__APP_NAME__|$APP_NAME|g" -e "s|__GITHUB_REPO__|$GITHUB_REPO|g" \
+      -e "s|__APP_NAME__|$APP_NAME|g" -e "s|__SERVICE_NAME__|$SERVICE_NAME|g" -e "s|__GITHUB_REPO__|$GITHUB_REPO|g" \
       -e "s|__EXEC_ROLE_ARN__|$EXEC_ROLE_ARN|g" -e "s|__INFRA_ROLE_ARN__|$INFRA_ROLE_ARN|g" \
       -e "s|__TASK_ROLE_ARN__|$TASK_ROLE_ARN|g" -e "s|__USER_TABLE__|$USER_TABLE|g" "$1"
 }
