@@ -21,6 +21,7 @@ body {
   line-height: 1.5;
 }
 
+/* Top bar: only 404.html uses it now (the map page shows its title in the panel) */
 .header {
   background: var(--charcoal);
   color: var(--white);
@@ -46,6 +47,13 @@ body {
 #map { position: absolute; inset: 0; }
 
 .panel { padding: 24px; overflow-y: auto; }
+.panel-title {
+  margin: 0 0 12px;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: var(--charcoal);
+}
 .panel h2 {
   margin: 0 0 8px;
   font-family: var(--font-head);
