@@ -3,7 +3,12 @@
   "Statement": [{
     "Sid": "ReadAndWriteUserSpotsOnly",
     "Effect": "Allow",
-    "Action": ["dynamodb:PutItem", "dynamodb:Query", "dynamodb:Scan", "dynamodb:DeleteItem"],
+    "Action": ["dynamodb:PutItem", "dynamodb:Query", "dynamodb:Scan", "dynamodb:DeleteItem", "dynamodb:UpdateItem"],
     "Resource": "arn:aws:dynamodb:__REGION__:__ACCOUNT_ID__:table/__USER_TABLE__"
+  }, {
+    "Sid": "AdminPageHealthCheck",
+    "Effect": "Allow",
+    "Action": ["ecs:DescribeServices"],
+    "Resource": "arn:aws:ecs:__REGION__:__ACCOUNT_ID__:service/default/__APP_NAME__"
   }]
 }

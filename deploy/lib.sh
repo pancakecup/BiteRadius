@@ -36,7 +36,7 @@ EXEC_ROLE_NAME="$APP_NAME-task-execution-role"
 INFRA_ROLE_NAME="$APP_NAME-express-infra-role"
 GH_ROLE_NAME="$APP_NAME-github-deploy-role"
 TASK_ROLE_NAME="$APP_NAME-task-role"
-USER_TABLE="$APP_NAME-user-locations"   # only used by policy templates (DynamoDB); the app now uses Postgres
+USER_TABLE="$APP_NAME-user-locations"   # DynamoDB table for user spots; matches the server's default USER_TABLE
 EXEC_ROLE_ARN="arn:aws:iam::$ACCOUNT_ID:role/$EXEC_ROLE_NAME"
 INFRA_ROLE_ARN="arn:aws:iam::$ACCOUNT_ID:role/$INFRA_ROLE_NAME"
 GH_ROLE_ARN="arn:aws:iam::$ACCOUNT_ID:role/$GH_ROLE_NAME"
@@ -54,12 +54,25 @@ service_arn() {
   fi
 }
 
+# The admin page password: $ADMIN_PASSWORD from the shell (GitHub Actions: the ADMIN_PASSWORD secret),
+# else the first line of the gitignored deploy/.admin-password. Never put it in config.env.
+# Empty turns the admin page off. It is a plain env var: anyone with ECS read access can see it.
+ADMIN_PASSWORD_FILE="$DEPLOY_DIR/.admin-password"
+admin_password() {
+  if [[ -n "${ADMIN_PASSWORD:-}" ]]; then printf '%s' "$ADMIN_PASSWORD"
+  elif [[ -s "$ADMIN_PASSWORD_FILE" ]]; then head -n 1 "$ADMIN_PASSWORD_FILE" | tr -d '\r\n'
+  fi
+}
+
 # Environment variables for the container, as a JSON array (values passed through jq, so quotes are safe)
 env_json() {
+  local admin; admin="$(admin_password)"
+  [[ -n "$admin" ]] || echo "Note: no ADMIN_PASSWORD (shell or deploy/.admin-password), so the admin page is off." >&2
   jq -cn \
     --arg walk "$WALK_M_PER_MIN" --arg detour "$DETOUR_FACTOR" --arg banner "$BANNER_TEXT" --arg proxy "$TRUST_PROXY" \
+    --arg arn "$(service_arn)" --arg admin "$admin" \
     '[{name:"WALK_M_PER_MIN",value:$walk},{name:"DETOUR_FACTOR",value:$detour},{name:"BANNER_TEXT",value:$banner},{name:"TRUST_PROXY",value:$proxy},
-      {name:"USER_STORE",value:"postgres"}]'
+      {name:"USER_STORE",value:"dynamodb"},{name:"ECS_SERVICE_ARN",value:$arn},{name:"ADMIN_PASSWORD",value:$admin}]'
 }
 
 # Secrets injected by ECS from Secrets Manager (the database URL is never a plain environment variable)
@@ -85,7 +98,7 @@ SIZE_ARGS=()
 [[ -n "${TASK_MEMORY:-}" ]] && SIZE_ARGS+=(--memory "$TASK_MEMORY")
 
 # Every update sends the complete settings, so none depend on AWS keeping the previous ones.
-# Without USER_STORE=postgres and the DATABASE_URL secret, the server could not reach RDS.
+# User spots need USER_STORE=dynamodb and the task role; team picks need the DATABASE_URL secret (RDS).
 update_service() {
   aws ecs update-express-gateway-service --service-arn "$(service_arn)" \
     --task-role-arn "$TASK_ROLE_ARN" \

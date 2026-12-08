@@ -1,17 +1,21 @@
-// Starts the real server on temporary databases and checks the rules for user spots.
-// Run with: npm test
+// Starts the real server (in this process) on an in-memory Postgres (pg-mem) and checks the rules
+// for user spots. No database is needed. Run with: npm test
 const test = require("node:test");
 const assert = require("node:assert");
-const fs = require("fs");
-const os = require("os");
 const path = require("path");
 const net = require("net");
-const { spawn } = require("child_process");
-const { DatabaseSync } = require("node:sqlite");
+const express = require("express");
+const { newDb } = require("pg-mem");
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "biteradius-test-"));
-const userDb = path.join(tmp, "users.db");
+// server.js builds its own pg Pool at load time, so swap in a pg-mem pool before requiring it.
+const { Pool } = newDb({ noAstCoverageCheck: true }).adapters.createPg();
+const pool = new Pool();
+require("pg").Pool = function () { return pool; };
+
+// server.js calls app.listen() at load time and exports nothing: keep the http.Server to close it.
 let server, base;
+const listen = express.application.listen;
+express.application.listen = function (...args) { return (server = listen.apply(this, args)); };
 
 const freePort = () => new Promise(resolve => {
   const s = net.createServer().listen(0, () => {
@@ -21,14 +25,24 @@ const freePort = () => new Promise(resolve => {
 });
 
 test.before(async () => {
+  // Stand-ins for the team picks: the cuisines table and the v_locations view (one team pick)
+  await pool.query("CREATE TABLE cuisines (name TEXT)");
+  await pool.query(`INSERT INTO cuisines VALUES ('Vietnamese'), ('Cafe/Bakery'), ('Other'), ('Thai')`);
+  await pool.query(`CREATE TABLE v_locations (
+    location_id INTEGER, name TEXT, cuisine TEXT, latitude DOUBLE PRECISION, longitude DOUBLE PRECISION,
+    address TEXT, neighbourhood TEXT, price_level TEXT, visited BOOLEAN, signature_dish TEXT,
+    dish_image TEXT, rating DOUBLE PRECISION, maps_url TEXT, source TEXT)`);
+  // 'Matcha Haus' is a team pick at 324 Bathurst St
+  await pool.query(`INSERT INTO v_locations VALUES
+    (1, 'Matcha Haus', 'Cafe/Bakery', 43.65160, -79.40590, '324 Bathurst St', 'Kensington', '$$',
+     TRUE, 'Matcha latte', NULL, NULL, NULL, 'curated')`);
+
   const port = await freePort();
   base = `http://localhost:${port}`;
-  server = spawn(process.execPath, ["--disable-warning=ExperimentalWarning", "server.js"], {
-    cwd: path.join(__dirname, ".."),
-    env: { ...process.env, PORT: String(port), DB_PATH: path.join(tmp, "spots.db"),
-           USER_DB_PATH: userDb, USER_STORE: "sqlite", TRUST_PROXY: "" },
-    stdio: ["ignore", "ignore", "inherit"]
-  });
+  Object.assign(process.env, { PORT: String(port), USER_STORE: "postgres", TRUST_PROXY: "",
+    DATABASE_URL: "postgres://test:test@localhost:5432/test" });
+  delete process.env.ADMIN_PASSWORD;
+  require(path.join(__dirname, "..", "server.js"));
   for (let i = 0; i < 100; i++) {
     try { if ((await fetch(`${base}/healthz`)).ok) return; } catch { /* not listening yet */ }
     await new Promise(r => setTimeout(r, 100));
@@ -36,14 +50,7 @@ test.before(async () => {
   throw new Error("The server did not start");
 });
 
-test.after(async () => {
-  if (server.exitCode === null) {
-    const exited = new Promise(r => server.once("exit", r));
-    server.kill();
-    await exited;
-  }
-  fs.rmSync(tmp, { recursive: true, force: true });
-});
+test.after(() => new Promise(resolve => server.close(resolve)));
 
 const spot = { name: "Pho Test", cuisine: "Vietnamese", priceLevel: "$", lat: 43.65, lng: -79.40 };
 
@@ -55,12 +62,8 @@ const list = async cookie =>
   (await fetch(`${base}/api/user-locations`, { headers: cookie ? { cookie } : {} })).json();
 const suggested = async () => (await (await fetch(
   `${base}/api/name-suggestions?lat=${spot.lat}&lng=${spot.lng}`)).json()).suggestions.map(s => s.name);
-// What the moderator does by hand
-const approve = id => {
-  const db = new DatabaseSync(userDb);
-  db.prepare("UPDATE user_locations SET approved = 1 WHERE location_id = ?").run(id);
-  db.close();
-};
+// What the moderator does (the admin page sets this same flag)
+const approve = id => pool.query("UPDATE user_locations SET approved = TRUE WHERE location_id = $1", [id]);
 
 test("shows a shared spot to others only once approved, without saying who added it", async () => {
   const res = await save({ ...spot, visibility: "public", approved: true }); // a client cannot approve itself
@@ -72,7 +75,7 @@ test("shows a shared spot to others only once approved, without saying who added
   assert.ok(!(await list()).others.some(s => s.id === location.id));
   assert.ok(!(await suggested()).includes(spot.name));
 
-  approve(location.id);
+  await approve(location.id);
   assert.strictEqual((await list(cookie)).mine[0].approved, true);
   const seenByOthers = (await list()).others.find(s => s.id === location.id);
   assert.ok(seenByOthers);
@@ -90,7 +93,7 @@ test("hides another user's spot that repeats a curated spot, but its owner still
   assert.strictEqual(res.status, 201);
   const cookie = cookieOf(res);
   const { location } = await res.json();
-  approve(location.id);
+  await approve(location.id);
 
   assert.ok((await list(cookie)).mine.some(s => s.id === location.id));
   assert.ok(!(await list()).others.some(s => s.id === location.id));
@@ -104,7 +107,7 @@ test("keeps a spot private unless sharing is asked for, even if approved", async
   const res = await save({ ...spot, name: "Secret" });
   const { location } = await res.json();
   assert.strictEqual(location.visibility, "private");
-  approve(location.id);
+  await approve(location.id);
   assert.ok(!(await list()).others.some(s => s.id === location.id));
 });
 
@@ -129,19 +132,18 @@ test("only the owner can delete a spot", async () => {
 
 // Keep this test last: it fills the approval queue
 test("stops new shared spots when too many are waiting, but still saves private ones", async () => {
-  const db = new DatabaseSync(userDb);
-  const waiting = db.prepare(`SELECT COUNT(*) AS n FROM user_locations
-    WHERE visibility = 'public' AND approved = 0`).get().n;
-  const insert = db.prepare(`INSERT INTO user_locations
-    (owner_id, location_id, name, cuisine, price_level, latitude, longitude, visibility, created_at)
-    VALUES ('d_filler', ?, 'Filler', 'Other', '$', 43.65, -79.40, 'public', '2026-01-01')`);
-  for (let i = waiting; i < 99; i++) insert.run(`filler-${i}`);
-  db.close();
+  const waiting = Number((await pool.query(`SELECT COUNT(*) AS n FROM user_locations
+    WHERE visibility = 'public' AND approved = FALSE`)).rows[0].n);
+  for (let i = waiting; i < 99; i++) {
+    await pool.query(`INSERT INTO user_locations
+      (owner_id, location_id, name, cuisine, price_level, latitude, longitude, visibility, created_at)
+      VALUES ('d_filler', $1, 'Filler', 'Other', '$', 43.65, -79.40, 'public', '2026-01-01')`, [`filler-${i}`]);
+  }
 
   const share = name => save({ ...spot, name, visibility: "public" });
   assert.strictEqual((await share("Number 100")).status, 201);
   assert.strictEqual((await share("Number 101")).status, 409);
   assert.strictEqual((await save({ ...spot, name: "Private" })).status, 201);
-  approve(`filler-${waiting}`);
+  await approve(`filler-${waiting}`);
   assert.strictEqual((await share("Number 101")).status, 201);
 });

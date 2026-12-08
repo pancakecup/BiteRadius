@@ -3,6 +3,7 @@
 # Usage: deploy/set-config.sh BANNER_TEXT="Hello class" [DETOUR_FACTOR=1.5] [WALK_M_PER_MIN=90]
 # Variables you do not pass take the values from deploy/config.env, and the complete set is sent.
 # The next deploy sends config.env again, so edit that file to keep a change.
+# ADMIN_PASSWORD is sent too, from the shell or deploy/.admin-password (see admin_password in lib.sh).
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 [[ $# -gt 0 ]] || fail 'Usage: set-config.sh BANNER_TEXT="Hello" [DETOUR_FACTOR=1.5] [WALK_M_PER_MIN=90]'

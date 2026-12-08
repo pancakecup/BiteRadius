@@ -5,6 +5,9 @@ const path = require("path");
 const { Pool } = require("pg");
 const { createUserStore } = require("./user-store");
 const { samePlace } = require("./same-place");
+const { wrap, sameOrigin, rateLimit } = require("./http-utils");
+const { createAdminRouter } = require("./admin");
+const { createHealth } = require("./health");
 
 const app = express();
 // Behind a load balancer (AWS), set TRUST_PROXY=1 so req.secure and req.ip use X-Forwarded-*.
@@ -137,8 +140,6 @@ function distanceM(lat1, lng1, lat2, lng2) {
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 
-const wrap = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
-
 // ---------- Identity: an anonymous device cookie ----------
 const COOKIE = "br_device";
 const hashToken = t => "d_" + crypto.createHash("sha256").update(t).digest("hex").slice(0, 32);
@@ -169,40 +170,11 @@ function requireOwner(req, res, next) {
   next();
 }
 
-// ---------- CSRF defence for writes ----------
-function sameOrigin(req, res, next) {
-  const origin = req.get("origin");
-  let ok = req.get("sec-fetch-site") !== "cross-site";
-  if (ok && origin) {
-    try { ok = new URL(origin).host === req.get("host"); } catch { ok = false; }
-  }
-  if (!ok) return res.status(403).json({ error: "Forbidden" });
-  next();
-}
-
 function jsonOnly(req, res, next) {
   if (!req.is("application/json")) return res.status(415).json({ error: "Send JSON" });
   next();
 }
 
-// ---------- Small in-memory rate limiter ----------
-function rateLimit({ windowMs, max }) {
-  const hits = new Map();
-  return (req, res, next) => {
-    const now = Date.now();
-    let h = hits.get(req.ip);
-    if (!h || now - h.start >= windowMs) {
-      if (hits.size > 5000) for (const [k, v] of hits) if (now - v.start >= windowMs) hits.delete(k);
-      h = { start: now, n: 0 };
-      hits.set(req.ip, h);
-    }
-    if (++h.n > max) {
-      res.set("Retry-After", String(Math.ceil((h.start + windowMs - now) / 1000)));
-      return res.status(429).json({ error: "Too many requests. Try again in a few minutes." });
-    }
-    next();
-  };
-}
 const writeLimit = rateLimit({ windowMs: 10 * 60 * 1000, max: 30 });
 const readLimit = rateLimit({ windowMs: 60 * 1000, max: 120 });
 
@@ -339,6 +311,12 @@ app.get("/api/name-suggestions", readLimit, wrap(async (req, res) => {
     .slice(0, 8);
   res.set("Cache-Control", "no-store");
   res.json({ radius: SUGGEST_RADIUS_M, suggestions });
+}));
+
+// ---------- Admin page and API (off unless ADMIN_PASSWORD is set; see admin.js) ----------
+app.use(createAdminRouter({
+  userStore, getCuratedLocations, password: process.env.ADMIN_PASSWORD,
+  health: createHealth({ pool, userStore })
 }));
 
 // ---------- Static site ----------
