@@ -30,7 +30,7 @@
         "ecs:DescribeServices",
         "ecs:UpdateService"
       ],
-      "Resource": "arn:aws:ecs:__REGION__:__ACCOUNT_ID__:service/default/__APP_NAME__"
+      "Resource": "arn:aws:ecs:__REGION__:__ACCOUNT_ID__:service/default/__SERVICE_NAME__"
     },
     {
       "Sid": "TaskDefinitionsForNewImageRevisions",
