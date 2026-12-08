@@ -54,12 +54,25 @@ service_arn() {
   fi
 }
 
+# The admin page password: $ADMIN_PASSWORD from the shell (GitHub Actions: the ADMIN_PASSWORD secret),
+# else the first line of the gitignored deploy/.admin-password. Never put it in config.env.
+# Empty turns the admin page off. It is a plain env var: anyone with ECS read access can see it.
+ADMIN_PASSWORD_FILE="$DEPLOY_DIR/.admin-password"
+admin_password() {
+  if [[ -n "${ADMIN_PASSWORD:-}" ]]; then printf '%s' "$ADMIN_PASSWORD"
+  elif [[ -s "$ADMIN_PASSWORD_FILE" ]]; then head -n 1 "$ADMIN_PASSWORD_FILE" | tr -d '\r\n'
+  fi
+}
+
 # Environment variables for the container, as a JSON array (values passed through jq, so quotes are safe)
 env_json() {
+  local admin; admin="$(admin_password)"
+  [[ -n "$admin" ]] || echo "Note: no ADMIN_PASSWORD (shell or deploy/.admin-password), so the admin page is off." >&2
   jq -cn \
     --arg walk "$WALK_M_PER_MIN" --arg detour "$DETOUR_FACTOR" --arg banner "$BANNER_TEXT" --arg proxy "$TRUST_PROXY" \
+    --arg arn "$(service_arn)" --arg admin "$admin" \
     '[{name:"WALK_M_PER_MIN",value:$walk},{name:"DETOUR_FACTOR",value:$detour},{name:"BANNER_TEXT",value:$banner},{name:"TRUST_PROXY",value:$proxy},
-      {name:"USER_STORE",value:"postgres"}]'
+      {name:"USER_STORE",value:"postgres"},{name:"ECS_SERVICE_ARN",value:$arn},{name:"ADMIN_PASSWORD",value:$admin}]'
 }
 
 # Secrets injected by ECS from Secrets Manager (the database URL is never a plain environment variable)

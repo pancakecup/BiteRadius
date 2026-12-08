@@ -162,11 +162,50 @@ The DynamoDB setup has only been tested with stand-ins, not on real AWS.
 
 ## Approving shared spots
 
-There is no admin page. Check the queue daily and just before a demo. Approve a spot if it looks like
-a real food business at that pin and none of its text (name, dish, address, neighbourhood) is
-offensive, promotional or personal. Accuracy of price, cuisine or dish is not checked.
+Check the queue daily and just before a demo. Accept a spot if it looks like a real food business at
+that pin and none of its text (name, dish, address, neighbourhood) is offensive, promotional or
+personal. Accuracy of price, cuisine or dish is not checked.
 
-**On AWS** (DynamoDB console > Explore items > `biteradius-user-locations`):
+### The admin page (main method)
+
+Open `/admin` (for example `https://<service-url>/admin`) and log in with any user name and the admin
+password. The page is off (404) unless the server has `ADMIN_PASSWORD` set.
+
+- **Service health:** the server, the team picks database, the user spots store, and on AWS the ECS
+  service's running vs desired tasks. **Refresh** checks again (the ECS answer can be up to 30 s old).
+- **Waiting for review:** **Accept** moves a spot to *Ready to push*. **Reject** deletes it, for its
+  owner too. A yellow note means the spot repeats a team pick (other users would not see it anyway).
+- **Ready to push:** **Upload** makes every spot here visible to all users at once. **Clear queue**
+  moves them all back to review; **Move back** does it for one.
+
+Setting the password:
+
+- **Locally:** `ADMIN_PASSWORD=pick-one npm start` (or set it in your shell before
+  `docker compose up`). Local runs are plain http, so do not reuse a real password.
+- **On AWS:** put the password on the first line of `deploy/.admin-password` (gitignored), or export
+  `ADMIN_PASSWORD`, then run `deploy/set-config.sh` or `deploy/deploy.sh`. Also add it as the
+  `ADMIN_PASSWORD` secret in GitHub (Settings > Secrets and variables > Actions): every deploy from
+  `main` resends all settings, and without the secret it turns the admin page off.
+  It is stored as a plain environment variable, so anyone with ECS read access in the account can read it.
+- **Once per AWS account:** run `deploy/05-setup-dynamodb.sh` again so the task role may call
+  `ecs:DescribeServices` (the ECS health row fails with "not authorized" until then).
+
+### Fallback: by hand
+
+Taking a live spot down is not on the admin page. Do it in the database: set `approved` to false
+(it goes back to *Waiting for review*) or delete the row.
+
+**PostgreSQL (current setup):** connect to the database and use the `user_locations` table:
+
+```sql
+SELECT location_id, name, signature_dish, address, neighbourhood, staged FROM user_locations
+  WHERE visibility = 'public' AND approved = FALSE;        -- waiting and ready to push
+UPDATE user_locations SET approved = TRUE, staged = FALSE WHERE location_id = '...';  -- approve
+UPDATE user_locations SET approved = FALSE WHERE location_id = '...';                 -- take down
+DELETE FROM user_locations WHERE location_id = '...';                                 -- reject
+```
+
+**DynamoDB** (if `USER_STORE=dynamodb`; console > Explore items > `biteradius-user-locations`):
 
 - Find waiting spots: Scan with filters `visibility` equal to `public` and `approved` "Not exists".
 - Approve: edit the item, add a **Boolean** attribute `approved` set to true.
@@ -174,7 +213,7 @@ offensive, promotional or personal. Accuracy of price, cuisine or dish is not ch
 - Hide an approved spot again: set `approved` to false, or delete the item. A spot set to false counts
   as waiting but the "Not exists" filter will not list it, so deleting is usually better.
 
-**Locally**, in Git Bash, macOS or Linux, from `server/` (the server must have started at least once):
+**Local SQLite store** (older setup), in Git Bash, macOS or Linux, from `server/` (the server must have started at least once):
 
 ```bash
 # list waiting spots

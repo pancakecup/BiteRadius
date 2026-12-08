@@ -15,7 +15,8 @@ ENV NODE_ENV=production PORT=8080 IMAGE_TAG=$IMAGE_TAG
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /tmp/rds-ca.pem /app/certs/rds-ca.pem
 COPY server/package*.json ./
-COPY server/server.js server/user-store.js server/same-place.js ./
+COPY server/server.js server/user-store.js server/same-place.js server/http-utils.js server/admin.js server/health.js ./
+COPY server/admin ./admin
 COPY site ./site
 USER node
 EXPOSE 8080

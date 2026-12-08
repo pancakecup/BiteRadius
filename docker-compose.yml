@@ -11,6 +11,7 @@ services:
       WALK_M_PER_MIN: "80"
       DETOUR_FACTOR: "1.3"
       BANNER_TEXT: "Local dev build"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:-}"   # set in your shell to turn on /admin; plain http here, so not a real password
     volumes:
       - userdata:/app/userdata   # user-added spots survive rebuilds
 
