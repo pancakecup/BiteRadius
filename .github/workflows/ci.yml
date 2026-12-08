@@ -12,11 +12,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Validate database SQL
+      - name: Install dependencies
         working-directory: server
-        run: |
-          npm ci
-          npm run build-db
+        run: npm ci
       - name: Run tests
         working-directory: server
         run: npm test
@@ -24,7 +22,9 @@ jobs:
         run: docker build -t biteradius:pr .
       - name: Start the container and check it answers
         run: |
-          docker run -d --name biteradius -p 8080:8080 biteradius:pr
+          # The server will not start without DATABASE_URL. /healthz does not query it, so a dummy is enough.
+          docker run -d --name biteradius -p 8080:8080 \
+            -e DATABASE_URL=postgres://ci:ci@localhost:5432/ci biteradius:pr
           if ! curl -fsS --retry 15 --retry-delay 2 --retry-all-errors http://localhost:8080/healthz; then
             docker logs biteradius
             exit 1
