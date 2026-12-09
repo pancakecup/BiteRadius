@@ -161,10 +161,12 @@ function createPostgresStore(pool) {
       return r.rowCount;
     },
 
+    // Reject: the spot leaves the queue but stays with its owner, as a private spot
     async adminRemove(locationId) {
       await ready;
       const r = await pool.query(
-        `DELETE FROM user_locations WHERE location_id = $1 AND ${QUEUE}`, [locationId]
+        `UPDATE user_locations SET visibility = 'private', staged = FALSE
+         WHERE location_id = $1 AND ${QUEUE}`, [locationId]
       );
       return r.rowCount > 0;
     }
@@ -319,7 +321,7 @@ function createDynamoStore(table) {
     async adminRemove(locationId) {
       const item = await findQueued(locationId);
       if (!item) return false;
-      await ddb.send(new DeleteCommand({ TableName: table, Key: { ownerId: item.ownerId, locationId } }));
+      await updateEach([item], "SET visibility = :v, staged = :f", { ":v": "private", ":f": false });
       return true;
     }
   };

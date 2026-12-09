@@ -99,7 +99,7 @@ function createAdminRouter({ userStore, getCuratedLocations, health, password })
     });
   }));
 
-  // Accept (waiting -> ready to push), Move back (ready to push -> waiting), Reject (delete)
+  // Accept (waiting -> ready to push), Move back (ready to push -> waiting), Reject (back to private for its owner)
   const oneSpot = action => wrap(async (req, res) => {
     const done = UUID_RE.test(req.params.id) && await action(req.params.id);
     if (!done) return res.status(404).json({ error: "That spot is no longer in the queue" });
