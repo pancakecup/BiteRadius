@@ -45,12 +45,13 @@ function dishPhoto(spot, className) {
   return pic;
 }
 
-// Popup content for one spot
-function spotPopup(spot) {
+// Popup content for one spot. User spots (my-spots.js) reuse it with options:
+//   tag: the source tag kind; where: a node for the location line; mapsUrl: link when the spot has none
+function spotPopup(spot, opts = {}) {
   const box = el("div", "spot-popup");
 
   box.appendChild(dishPhoto(spot, "spot-img"));
-  box.appendChild(sourceTag(spot.source === "community" ? "community" : "curated"));
+  box.appendChild(sourceTag(opts.tag || (spot.source === "community" ? "community" : "curated")));
 
   box.appendChild(el("h3", "spot-name", spot.name));
   box.appendChild(favButton(spot));
@@ -62,15 +63,19 @@ function spotPopup(spot) {
     dish.appendChild(document.createTextNode(spot.signatureDish));
     box.appendChild(dish);
   }
+  if (opts.where) box.appendChild(opts.where);
   const dist = distanceText(spot);
   if (dist) box.appendChild(el("p", "spot-meta", dist));
-  box.appendChild(el("p", "spot-visit",
-    spot.visited ? "Visited" : "Not visited yet"));
+  // User spots have no visited flag: leave the line out rather than say "Not visited yet"
+  if (typeof spot.visited === "boolean") {
+    box.appendChild(el("p", "spot-visit", spot.visited ? "Visited" : "Not visited yet"));
+  }
 
   // Only link out to https URLs
-  if (typeof spot.mapsUrl === "string" && spot.mapsUrl.startsWith("https://")) {
+  const mapsUrl = spot.mapsUrl || opts.mapsUrl;
+  if (typeof mapsUrl === "string" && mapsUrl.startsWith("https://")) {
     const a = el("a", "spot-link", "Open in Google Maps");
-    a.href = spot.mapsUrl;
+    a.href = mapsUrl;
     a.target = "_blank";
     a.rel = "noopener noreferrer";
     box.appendChild(a);
@@ -80,7 +85,8 @@ function spotPopup(spot) {
 
 // Card shown when hovering over a food spot (similar to a Google Maps place card).
 // Built with textContent, so database values can never inject HTML.
-function spotCard(spot) {
+// opts.where replaces the address line (user spots pass an approximate one when they have no address).
+function spotCard(spot, opts = {}) {
   const card = el("div", "spot-card");
 
   card.appendChild(dishPhoto(spot, "spot-card-img"));
@@ -91,7 +97,7 @@ function spotCard(spot) {
   const kind = [spot.cuisine, spot.priceLevel].filter(Boolean).join(" \u00B7 ");
   if (kind) body.appendChild(el("p", "spot-card-meta", kind));
 
-  const where = [spot.address, spot.neighbourhood].filter(Boolean).join(", ");
+  const where = opts.where || [spot.address, spot.neighbourhood].filter(Boolean).join(", ");
   if (where) body.appendChild(el("p", "spot-card-meta", where));
 
   if (spot.signatureDish) {
@@ -101,8 +107,9 @@ function spotCard(spot) {
   const dist = distanceText(spot);
   if (dist) body.appendChild(el("p", "spot-card-meta", dist));
 
-  body.appendChild(el("p", "spot-card-visit",
-    spot.visited ? "Visited" : "Not visited yet"));
+  if (typeof spot.visited === "boolean") {
+    body.appendChild(el("p", "spot-card-visit", spot.visited ? "Visited" : "Not visited yet"));
+  }
 
   card.appendChild(body);
   return card;

@@ -173,9 +173,13 @@ function addUserMarker(spot, kind) {
     icon: userSpotIcon(spot, kind),
     alt: `${spot.name} (${USER_SPOT_WHO[kind]})`
   });
-  // A DOM node (not a string) so the name can never be read as HTML
-  marker.bindTooltip(el("span", null, `${spot.name} (${USER_SPOT_WHO[kind]})`),
-    { direction: "top", offset: [0, -14], opacity: 1 });
+  // Same hover card as the team's spots (built from DOM nodes, so names can never be read as HTML)
+  marker.bindTooltip(() => spotCard(spot, { where: userSpotWhere(spot) }), {
+    direction: "auto",
+    offset: [24, 0],
+    opacity: 1,
+    className: "spot-tooltip"
+  });
   // Built each time it opens, so the distance matches the current pin
   marker.bindPopup(() => userSpotCard(spot, kind), { minWidth: 200, maxWidth: 260 });
   marker.on("popupopen", () => marker.closeTooltip());
@@ -184,23 +188,52 @@ function addUserMarker(spot, kind) {
   return marker;
 }
 
-// Card for a user spot (the marker's popup)
-function userSpotCard(spot, kind) {
-  const box = el("div", "lookup-card mark-card");
-  box.appendChild(sourceTag(kind));
-  box.appendChild(el("h3", "spot-name", spot.name));
-  box.appendChild(favButton(spot));
-  box.appendChild(el("p", "spot-meta", [spot.cuisine, spot.priceLevel].filter(Boolean).join(" \u00B7 ")));
-  if (spot.signatureDish) {
-    const dish = el("p", "spot-dish");
-    dish.appendChild(el("strong", null, "Signature dish: "));
-    dish.appendChild(document.createTextNode(spot.signatureDish));
-    box.appendChild(dish);
+// ----- Location line for a user spot -----
+// The saved address when there is one. Otherwise an approximate place: the street Nominatim finds
+// at the pin (looked up when the popup opens, never on hover, and cached per spot), else the
+// neighbourhood, else the coordinates.
+const approxPlaces = new Map(); // spot id -> label once known ("" = nothing found), or the Promise in flight
+
+function approxPlace(spot) {
+  if (!approxPlaces.has(spot.id)) {
+    const lookup = geocodeLabel(spot)
+      .then(r => { approxPlaces.set(spot.id, r.label); return r.label; })
+      .catch(err => {
+        console.warn("Approximate location lookup failed:", err);
+        approxPlaces.delete(spot.id); // try again next time the popup opens
+        return "";
+      });
+    approxPlaces.set(spot.id, lookup);
   }
-  const where = [spot.address, spot.neighbourhood].filter(Boolean).join(", ");
-  if (where) box.appendChild(el("p", "lookup-row", where));
-  const dist = distanceText(spot);
-  if (dist) box.appendChild(el("p", "spot-meta", dist));
+  return approxPlaces.get(spot.id);
+}
+
+function userSpotWhere(spot) {
+  if (spot.address) return [spot.address, spot.neighbourhood].filter(Boolean).join(", ");
+  const near = approxPlaces.get(spot.id);
+  if (typeof near === "string" && near) return `Approximate location: near ${near}`;
+  if (spot.neighbourhood) return `Approximate location: ${spot.neighbourhood}`;
+  return `Approximate location: ${spot.lat.toFixed(4)}, ${spot.lng.toFixed(4)}`;
+}
+
+// Popup line that fills in the approximate place once the lookup returns
+function userSpotWhereLine(spot) {
+  const line = el("p", "lookup-row", userSpotWhere(spot));
+  if (!spot.address && typeof approxPlaces.get(spot.id) !== "string") {
+    approxPlace(spot).then(() => { line.textContent = userSpotWhere(spot); });
+  }
+  return line;
+}
+
+// Card for a user spot (the marker's popup): the team card's layout (cuisine emoji in place of a
+// photo, tag, name, details, Google Maps link), then this spot's status and actions
+function userSpotCard(spot, kind) {
+  const box = spotPopup(spot, {
+    tag: kind,
+    where: userSpotWhereLine(spot),
+    mapsUrl: `https://www.google.com/maps/search/?api=1&query=${spot.lat},${spot.lng}`
+  });
+  box.classList.add("mark-card");
 
   if (kind === "others") {
     box.appendChild(el("p", "lookup-badge", "Shared by another BiteRadius user. Details not verified."));

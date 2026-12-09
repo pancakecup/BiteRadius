@@ -84,20 +84,24 @@ const DEFAULT_STATUS = "Click the map to drop a pin.";
 let geocodeSeq = 0; // ignore stale responses if the user clicks again quickly
 let pinGeo = null;  // street and neighbourhood of the current pin (used when the user marks a business)
 
+// Nominatim lookup with no side effects: { street, area, label } for a point (any may be "")
+async function geocodeLabel(latlng) {
+  const url = "https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=en" +
+              `&lat=${latlng.lat}&lon=${latlng.lng}`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Geocoder returned ${res.status}`);
+  const a = (await res.json()).address || {};
+  const street = [a.house_number, a.road].filter(Boolean).join(" ");
+  const area = a.neighbourhood || a.suburb || "";
+  const label = [street || a.amenity || a.building || a.road, area].filter(Boolean).join(", ");
+  return { street, area, label };
+}
+
 async function reverseGeocode(latlng) {
   const seq = ++geocodeSeq;
   try {
-    const url = "https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=en" +
-                `&lat=${latlng.lat}&lon=${latlng.lng}`;
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`Geocoder returned ${res.status}`);
-    const data = await res.json();
+    const { street, area, label } = await geocodeLabel(latlng);
     if (seq !== geocodeSeq) return; // a newer click happened
-
-    const a = data.address || {};
-    const street = [a.house_number, a.road].filter(Boolean).join(" ");
-    const area = a.neighbourhood || a.suburb || "";
-    const label = [street || a.amenity || a.building || a.road, area].filter(Boolean).join(", ");
 
     pinGeo = { key: cacheKey(latlng), address: street, neighbourhood: area };
     if (label) showStatus(`Pin set near ${label}.`, true);
