@@ -122,11 +122,14 @@ test("waiting -> accept -> move back / clear -> accept -> upload makes spots liv
   assert.strictEqual((await call(base, "POST", "/api/admin/spots/not-a-uuid/accept")).status, 404);
 });
 
-test("reject deletes the spot, for its owner too", async t => {
+test("reject takes the spot out of the queue but its owner keeps it, private", async t => {
   const { base, store } = await startAdmin(t);
   const id = await addSpot(store, { ownerId: "d_rejected" });
   assert.strictEqual((await call(base, "DELETE", `/api/admin/spots/${id}`)).status, 204);
-  assert.deepStrictEqual(await store.listMine("d_rejected"), []);
+  const mine = await store.listMine("d_rejected");
+  assert.deepStrictEqual(mine.map(s => [s.locationId, s.visibility, s.staged]), [[id, "private", false]]);
+  assert.deepStrictEqual(await store.listQueue(), []);
+  assert.strictEqual(await store.countPending(), 0);
   assert.strictEqual((await call(base, "DELETE", `/api/admin/spots/${id}`)).status, 404);
 });
 

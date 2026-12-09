@@ -107,7 +107,7 @@ async function loadQueue() {
       say(`${s.name} is ready to push.`);
     }],
     ["Reject", "danger", async s => {
-      if (!confirm(`Reject and delete "${s.name}"? Its owner loses it too.`)) return;
+      if (!confirm(`Reject "${s.name}"? Its owner keeps it as a private spot.`)) return;
       await api("DELETE", `/api/admin/spots/${encodeURIComponent(s.id)}`);
       say(`${s.name} rejected.`);
     }]

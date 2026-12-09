@@ -54,6 +54,8 @@ test("admin methods find the owner with a Scan, then update or delete by the ful
     const { store, sent } = storeReplying({ Items: [queued("2")] }, {});
     assert.strictEqual(await store.adminRemove("2"), true);
     assert.deepStrictEqual(sent[1].Key, { ownerId: "d_o2", locationId: "2" });
+    assert.strictEqual(sent[1].UpdateExpression, "SET visibility = :v, staged = :f");
+    assert.deepStrictEqual(sent[1].ExpressionAttributeValues, { ":v": "private", ":f": false });
   }
 });
 
